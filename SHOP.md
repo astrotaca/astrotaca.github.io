@@ -94,7 +94,6 @@ These are public settings, not secrets, so they live in `wrangler.jsonc`:
 5. Open the shop to the public:
    - `wrangler.jsonc`: set `SHOP_ENABLED` to `"true"`.
    - `shop.html`: delete the `<meta name="robots" content="noindex">` line.
-   - `sidebar.html`: add `<li><a href="/shop" class="nav-link">Shop</a></li>`.
    - `terms.html`: fill in every highlighted `terms-placeholder` (business name, organisation number, address, email, phone, VAT line, date), then delete its `noindex` line.
    - `build.js`: add `'shop'` and `'terms'` to `staticPaths` in `buildSitemap`.
    - `flatpanel.html`: swap the "Not available to order yet" status and the interest form for a link to `/shop`.

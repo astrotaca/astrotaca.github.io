@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Site footer</title>
+</head>
+<body>
+
+<!--
+    build.js copies this <footer> to the end of every page and fills in {{year}}.
+    It only has what the header doesn't: the company line, the email address and the community links.
+    data-shop-only: removed while the shop is off. data-shop-off: removed once the shop is on.
+-->
+<footer class="site-footer">
+    <div class="container">
+        <div class="site-footer-top">
+            <div class="site-footer-brand">
+                <a href="/" class="site-logo" aria-label="AstroTaca home">
+                    <img src="/brand/v1/astrotaca-horizontal-white.svg" alt="" class="site-logo-dark" width="947" height="130" loading="lazy">
+                    <img src="/brand/v1/astrotaca-horizontal-charcoal.svg" alt="" class="site-logo-light" width="947" height="130" loading="lazy">
+                </a>
+                <p>Astrophotography hardware, designed and assembled in Norway.</p>
+                <p><a href="mailto:support@astrotaca.com">support@astrotaca.com</a></p>
+            </div>
+            <nav class="site-footer-nav" aria-label="Footer">
+                <div>
+                    <h2>Follow AstroTaca</h2>
+                    <ul>
+                        <li><a href="https://discord.gg/Xcgum8ekWb" target="_blank" rel="noopener">Discord</a></li>
+                        <li><a href="https://youtube.com/@astrotaca" target="_blank" rel="noopener">YouTube</a></li>
+                        <li><a href="https://www.astrobin.com/users/astrotaca/" target="_blank" rel="noopener">AstroBin</a></li>
+                        <li><a href="https://github.com/astrotaca" target="_blank" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>&copy; {{year}} AstroTaca. Please ask before using any of the images.</p>
+            <a href="/terms" data-shop-only>Terms of sale</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,86 +1,155 @@
-/* Product-page styles, kept separate from the shared site layout. */
+/* Flat panel product page: image and summary at the top, then Features, Specifications
+   and Get availability updates, the way astronomy shops lay out a product. */
 .flatpanel-page {
-    --panel-accent: #8bd3d7;
-    padding-bottom: 5rem;
+    padding-bottom: 4rem;
 }
 
-:root.light-mode .flatpanel-page {
-    --panel-accent: #23676d;
-}
-
-.flatpanel-page .container {
-    max-width: 1250px;
-}
-
-.fp-intro {
-    max-width: 850px;
-    margin: 0 auto 2.5rem;
-    text-align: center;
-}
-
-.fp-status {
-    display: inline-flex;
-    justify-content: center;
+.product-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-bottom: 2rem;
+    gap: 3rem;
+    padding-bottom: 3rem;
+}
+
+.product-image {
+    margin: 0;
+}
+
+.product-image > a {
+    display: block;
+    border-radius: 0.75rem;
+}
+
+.product-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+}
+
+.product-image figcaption {
+    margin-top: 0.6rem;
+    color: var(--gray-text);
     font-size: 0.85rem;
 }
 
-.fp-status > span:first-child {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--panel-accent);
-}
-
-.fp-status-detail {
-    border-left: 1px solid var(--gray-text);
-    padding-left: 0.7rem;
-    color: var(--gray-text);
-}
-
-.fp-eyebrow {
-    margin-bottom: 0.8rem;
-    color: var(--panel-accent);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-}
-
-.fp-intro h1 {
-    font-size: clamp(2.3rem, 4vw, 3.8rem);
-    letter-spacing: -0.035em;
+.product-summary h1 {
+    font-size: clamp(2rem, 3vw, 2.6rem);
     line-height: 1.15;
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.75rem;
 }
 
-.fp-lead {
-    font-size: clamp(1.2rem, 2vw, 1.6rem);
-    margin-bottom: 1rem;
-}
-
-.fp-intro-copy {
-    max-width: 660px;
-    margin: 0 auto 1.5rem;
-    color: var(--gray-text);
-    font-size: 1.05rem;
-}
-
-.fp-actions {
+/* Amber dot: shown, but not for sale yet. */
+.product-availability {
     display: flex;
-    justify-content: center;
     align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 1.25rem;
+    color: var(--gray-text);
+    font-size: 0.9rem;
+}
+
+.product-availability > span {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #E5A50A;
+}
+
+.product-description {
+    max-width: 46ch;
+    margin-bottom: 1.25rem;
+    color: var(--body-color);
+    font-size: 1.1rem;
+}
+
+.product-highlights {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+/* A small tick in front of each highlight. */
+.product-highlights li {
+    position: relative;
+    padding-left: 1.6rem;
+    color: var(--body-color);
+}
+
+.product-highlights li::before {
+    content: "";
+    position: absolute;
+    top: 0.5em;
+    left: 0.15rem;
+    width: 0.75rem;
+    height: 0.4rem;
+    border-bottom: 2px solid var(--accent-text);
+    border-left: 2px solid var(--accent-text);
+    transform: rotate(-45deg);
+}
+
+.product-actions {
+    display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem 1.75rem;
+    gap: 0.75rem;
 }
 
 .flatpanel-page .btn-link {
-    display: inline-flex;
     margin: 0;
     min-height: 44px;
+}
+
+.product-section {
+    padding: 3rem 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.product-section h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1.25rem;
+}
+
+.product-features {
+    columns: 2;
+    column-gap: 3rem;
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.product-features li {
+    break-inside: avoid;
+    margin-bottom: 0.6rem;
+    color: var(--body-color);
+}
+
+/* Specifications: label on the left, value on the right, thin rules between rows. */
+.fp-spec-table {
+    width: 100%;
+    max-width: 860px;
+    border-collapse: collapse;
+}
+
+.fp-spec-table th,
+.fp-spec-table td {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
+    vertical-align: top;
+}
+
+.fp-spec-table tr:first-child th,
+.fp-spec-table tr:first-child td { padding-top: 0.2rem; }
+
+.fp-spec-table th {
+    width: 35%;
+    padding-right: 1.5rem;
+    color: var(--gray-text);
+    font-weight: 700;
 }
 
 .fp-text-link {
@@ -88,160 +157,101 @@
     align-items: center;
     gap: 0.6rem;
     min-height: 44px;
-    color: var(--panel-accent);
+    margin-top: 0.75rem;
+    color: var(--accent-text);
     font-weight: 700;
 }
 
-.fp-compatibility {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem 1.5rem;
-    margin: 1.5rem 0 0;
-    padding: 0;
-    list-style: none;
-    color: var(--gray-text);
-    font-size: 0.88rem;
-}
-
-.fp-visual {
-    margin: 0;
-}
-
-.fp-visual > a {
-    display: block;
-    border-radius: 1rem;
-}
-
-.fp-visual img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--border-color);
-    border-radius: 1rem;
-}
-
-.fp-visual figcaption {
-    max-width: 760px;
-    margin: 0.8rem auto 0;
-    text-align: center;
-    color: var(--gray-text);
-    font-size: 0.85rem;
-}
-
-.fp-visual figcaption a,
-.fp-release-note a {
-    color: var(--panel-accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.fp-features {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.25rem;
-    padding: 3rem 0;
-}
-
-.fp-icon {
-    width: 28px;
-    height: 28px;
-    margin-bottom: 0.85rem;
-    color: var(--panel-accent);
-}
-
-.fp-features h2 {
-    font-size: 1.15rem;
-    line-height: 1.45;
-    margin-bottom: 0.65rem;
-}
-
-.fp-features p,
-.fp-steps p {
-    margin-bottom: 0;
-    color: var(--gray-text);
-}
-
-.fp-section {
-    padding: 3rem 0;
-    border-top: 1px solid var(--border-color);
-    scroll-margin-top: 1.5rem;
-}
-
-.fp-section h2 {
-    font-size: clamp(1.6rem, 2.5vw, 2rem);
-    line-height: 1.3;
-    letter-spacing: -0.02em;
-}
-
-.fp-workflow,
-.fp-software,
+/* Get availability updates. On a computer the form sits on the right, with the heading and
+   the measuring steps on the left. On a phone the form comes straight after the heading, so
+   the email field is on screen as soon as someone taps Get availability updates. */
 .fp-interest {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+        "intro form"
+        "more  form";
+    grid-template-rows: auto 1fr;
     align-items: start;
-    gap: 3rem;
+    column-gap: 3rem;
+    row-gap: 1.5rem;
 }
 
-.fp-muted {
+.fp-interest-intro {
+    grid-area: intro;
+}
+
+.fp-interest-intro p {
+    margin: 0;
+}
+
+.fp-interest .contact-form {
+    grid-area: form;
+}
+
+.fp-interest-more {
+    grid-area: more;
+}
+
+/* How to measure the dew shield, folded away until someone asks for it. */
+.fp-fit {
+    border-left: 3px solid var(--accent-color);
+    background: var(--card-bg);
+    border-radius: 0 0.75rem 0.75rem 0;
+    scroll-margin-top: calc(var(--header-height) + 1.5rem);
+}
+
+.fp-fit summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 44px;
+    padding: 0.85rem 1.25rem;
+    color: var(--heading-color);
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.fp-fit summary::-webkit-details-marker {
+    display: none;
+}
+
+/* A chevron that points down when closed and up when open. */
+.fp-fit summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: -0.25rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--transition-speed);
+}
+
+.fp-fit[open] summary::after {
+    margin-top: 0.25rem;
+    transform: rotate(-135deg);
+}
+
+.fp-fit p,
+.fp-fit ol {
+    margin: 0;
+    padding: 0 1.25rem 0.75rem;
     color: var(--gray-text);
     font-size: 0.95rem;
 }
 
-.fp-steps {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 1.5rem;
+.fp-fit ol {
+    padding-left: 2.5rem;
+    padding-bottom: 1.25rem;
 }
 
-.fp-steps li {
-    display: flex;
-    align-items: start;
-    gap: 1.1rem;
+.fp-fit li + li {
+    margin-top: 0.4rem;
 }
-
-.fp-steps li > span {
-    color: var(--panel-accent);
-    font-size: 0.85rem;
-    font-weight: 700;
-    padding-top: 0.1rem;
-}
-
-.fp-steps h3 {
-    font-size: 1.1rem;
-    margin-bottom: 0.4rem;
-}
-
-.fp-resource-card {
-    padding: 1.75rem;
-    border: 1px solid var(--border-color);
-    border-radius: 0.75rem;
-    background: var(--card-bg);
-}
-
-.fp-resource-card h3 {
-    font-size: 1.2rem;
-}
-
-.fp-resource-card > .fp-text-link {
-    display: flex;
-    justify-content: space-between;
-    padding: 0.4rem 0;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.fp-release-note {
-    color: var(--gray-text);
-    font-size: 0.85rem;
-    margin: 1.25rem 0 0;
-}
-
-.fp-progress > p:not(.fp-eyebrow) {
-    max-width: 800px;
-}
-
 .fp-interest .contact-form {
     width: 100%;
     margin: 0;
@@ -265,32 +275,24 @@
     width: 100%;
 }
 
-.fp-interest .contact-feedback {
-    margin: 0;
-}
-
 @media (max-width: 900px) {
-    .fp-workflow,
-    .fp-software,
+    .product-top {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+    }
     .fp-interest {
         grid-template-columns: 1fr;
-        gap: 1.5rem;
+        grid-template-areas:
+            "intro"
+            "form"
+            "more";
+        grid-template-rows: auto;
     }
-    .fp-features { gap: 1.25rem; }
-}
-
-@media (min-width: 1200px) and (max-width: 1450px) {
-    .flatpanel-page .container { padding: 0 2rem; }
-    .fp-workflow, .fp-software, .fp-interest { gap: 1.75rem; }
+    .product-features { columns: 1; }
 }
 
 @media (max-width: 600px) {
-    .fp-features { grid-template-columns: 1fr; gap: 1.75rem; }
-    .fp-status { font-size: 0.8rem; gap: 0.45rem; }
-    .fp-status-detail { padding-left: 0.5rem; }
-    .fp-section { padding: 2rem 0; }
-    .fp-intro { margin-bottom: 1.75rem; }
-    .fp-features { padding: 2rem 0; }
-    .fp-resource-card, .fp-interest .contact-form { padding: 1.25rem; }
-    .fp-visual figcaption { text-align: left; }
+    .product-section { padding: 2rem 0; }
+    .product-top { padding-bottom: 2rem; }
+    .fp-interest .contact-form { padding: 1.25rem; }
 }

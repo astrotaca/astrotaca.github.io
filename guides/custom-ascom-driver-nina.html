@@ -17,21 +17,21 @@
     <link rel="mask-icon" href="/brand/v1/safari-pinned-tab.svg" color="#111318">
     <meta name="theme-color" content="#111318">
     <!-- /favicons -->
-    <meta name="description" content="Guide to building custom ASCOM drivers for astrophotography hardware integration and telescope control.">
+    <meta name="description" content="What goes into an ASCOM driver for your own hardware, how to talk to it over serial without freezing NINA, and how to test it before a real night.">
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
     <link rel="canonical" href="https://astrotaca.com/guides/custom-ascom-driver-nina">
-    <meta property="og:title" content="Building Custom ASCOM Drivers - AstroTaca">
-    <meta property="og:description" content="Guide to building custom ASCOM drivers for astrophotography hardware integration and telescope control.">
+    <meta property="og:title" content="Building Your Own ASCOM Driver - AstroTaca">
+    <meta property="og:description" content="What goes into an ASCOM driver for your own hardware, how to talk to it over serial without freezing NINA, and how to test it before a real night.">
     <meta property="og:url" content="https://astrotaca.com/guides/custom-ascom-driver-nina">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://astrotaca.com/guides/custom-ascom-driver-nina.jpg">
-    <meta property="og:image:alt" content="AstroTaca astrophotography preview image">
+    <meta property="og:image:alt" content="Building Your Own ASCOM Driver">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Building Custom ASCOM Drivers - AstroTaca">
-    <meta name="twitter:description" content="Guide to building custom ASCOM drivers for astrophotography hardware integration and telescope control.">
+    <meta name="twitter:title" content="Building Your Own ASCOM Driver - AstroTaca">
+    <meta name="twitter:description" content="What goes into an ASCOM driver for your own hardware, how to talk to it over serial without freezing NINA, and how to test it before a real night.">
     <meta name="twitter:image" content="https://astrotaca.com/guides/custom-ascom-driver-nina.jpg">
 
-    <title>Building Custom ASCOM Drivers - AstroTaca</title>
+    <title>Building Your Own ASCOM Driver - AstroTaca</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,93 +40,48 @@
         href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700;900&family=Noto+Sans:wght@400;700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="../styles.css?v=light-v3">
+    <link rel="stylesheet" href="../styles.css?v=site-v6">
 </head>
 
 <body>
+    <!-- site-header -->
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" id="site-header">
+    <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="AstroTaca home">
+            <img src="/brand/v1/astrotaca-horizontal-white.svg" alt="" class="site-logo-dark" width="947" height="130">
+            <img src="/brand/v1/astrotaca-horizontal-charcoal.svg" alt="" class="site-logo-light" width="947" height="130">
+        </a>
 
-
-    <div id="sidebar-overlay" class="sidebar-overlay"></div>
-    <div id="sidebar-container"><aside id="sidebar" class="sidebar">
-    <div class="sidebar-controls">
-        <button id="sidebar-close" class="sidebar-close" type="button" aria-label="Close menu">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
-            Close
-        </button>
-    </div>
-    <div class="sidebar-resize-handle"></div>
-    <div class="sidebar-bg"></div>
-
-    <div class="sidebar-content">
-
-        <div class="sidebar-header">
-            <a href="/" class="brand-link" aria-label="AstroTaca home" draggable="false">
-                <img src="/brand/v1/astrotaca-stacked-white.svg" alt="AstroTaca" class="sidebar-logo sidebar-logo-dark" width="1200" height="900" draggable="false">
-                <img src="/brand/v1/astrotaca-stacked-charcoal.svg" alt="AstroTaca" class="sidebar-logo sidebar-logo-light" width="1200" height="900" draggable="false">
-            </a>
-        </div>
-
-        <nav class="sidebar-nav" aria-label="Main navigation">
-            <ul>
+        <nav id="site-nav" class="site-nav" aria-label="Main">
+            <ul class="site-nav-links">
                 <li><a href="/" class="nav-link">Home</a></li>
-                <li><a href="/gallery" class="nav-link">Gallery</a></li>
-                <li><a href="/guides" class="nav-link">Guides</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-controls="nav-products-menu" data-match="/products /shop">
+                        Products
+                        <svg class="nav-dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div class="nav-dropdown-menu" id="nav-products-menu">
+                        <ul>
+                            <li><a href="/products/flat-panels">Motorized Flat Panels</a></li>
+                            <li><a href="/products/accessories">Accessories</a></li>
+                        </ul>
+                    </div>
+                </li>
                 <li><a href="/flatpanel" class="nav-link">Flat Panel</a></li>
-                <li><a href="/software" class="nav-link">Software</a></li>
-                <li><a href="/about" class="nav-link">About</a></li>
+                <li><a href="/support" class="nav-link">Support &amp; Docs</a></li>
+                <li><a href="/guides" class="nav-link">Guides</a></li>
+                <li><a href="/gallery" class="nav-link">Gallery</a></li>
                 <li><a href="/contact" class="nav-link">Contact</a></li>
             </ul>
+            <div class="site-nav-more">
+                <a href="/flatpanel#panel-interest" class="btn-link">Get availability updates</a>
+                <a href="/support#download" class="site-nav-download">Software downloads and manuals</a>
+            </div>
         </nav>
 
-        <div class="sidebar-social">
-            <ul>
-
-                <li>
-                    <a href="https://github.com/astrotaca" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                        </svg>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="https://youtube.com/@astrotaca" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                        </svg>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="https://www.astrobin.com/users/astrotaca/" target="_blank" rel="noopener" title="AstroBin" aria-label="AstroBin">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M12 2L13.09 8.26L20 9L13.09 9.74L12 16L10.91 9.74L4 9L10.91 8.26L12 2Z"/>
-                        </svg>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="https://www.paypal.com/paypalme/astrotaca" target="_blank" rel="noopener" title="PayPal" aria-label="PayPal">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M9 2h5.5c2.48 0 4.5 2.02 4.5 4.5S16.98 11 14.5 11H10v9H7V2zm3 2H9v7h4.5c1.38 0 2.5-1.12 2.5-2.5S14.88 6 13.5 6H12V4z"/>
-                        </svg>
-                    </a>
-                </li>
-
-            </ul>
-        </div>
-
-    </div>
-</aside></div>
-<main class="main-content">
-
-        <nav class="top-nav">
-            <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle light and dark mode">
+        <div class="site-header-actions">
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Light or dark mode">
                 <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4"></circle>
                     <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
@@ -135,42 +90,58 @@
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
             </button>
-        </nav>
+            <a href="/flatpanel#panel-interest" class="btn-link header-cta">Get updates</a>
+            <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+                <svg class="menu-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="menu-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+                <span class="menu-toggle-label">Menu</span>
+            </button>
+        </div>
+    </div>
+</header>
+    <!-- /site-header -->
+<main class="main-content" id="main">
 
         <section class="content-section active">
 
             <div class="container">
 
-                <header class="section-header">
-                    <h1>Building Custom ASCOM Drivers</h1>
+                <header class="section-header guide-header">
+                    <h1>Building Your Own ASCOM Driver</h1>
+                    <p class="guide-updated">Updated November 2026</p>
                 </header>
 
                 <div class="guide-detail">
                         <aside class="guide-toc" aria-label="Table of contents">
                             <p class="guide-toc-title">On this page</p>
                             <ul>
-                                <li><a class="guide-toc-link" href="#what-ascom-does">What ASCOM Does</a></li>
-                                <li><a class="guide-toc-link" href="#getting-started">Getting Started</a></li>
-                                <li><a class="guide-toc-link" href="#driver-architecture">Driver Architecture</a></li>
-                                <li><a class="guide-toc-link" href="#serial-communication-pattern">Serial Communication Pattern</a></li>
-                                <li><a class="guide-toc-link" href="#problems-i-hit-building-mine">Problems I Hit Building Mine</a></li>
-                                <li><a class="guide-toc-link" href="#testing-your-driver">Testing Your Driver</a></li>
-                                <li><a class="guide-toc-link" href="#common-mistakes">Common Mistakes</a></li>
-                                <li><a class="guide-toc-link" href="#configuration">Configuration</a></li>
-                                <li><a class="guide-toc-link" href="#integration">Integration</a></li>
+                                <li><a class="guide-toc-link" href="#what-a-driver-does">What a driver does</a></li>
+                                <li><a class="guide-toc-link" href="#getting-started">Getting started</a></li>
+                                <li><a class="guide-toc-link" href="#how-the-driver-is-structured">How the driver is structured</a></li>
+                                <li><a class="guide-toc-link" href="#talking-to-the-hardware">Talking to the hardware</a></li>
+                                <li><a class="guide-toc-link" href="#problems-i-hit-with-mine">Problems I hit with mine</a></li>
+                                <li><a class="guide-toc-link" href="#settings-and-the-setup-dialog">Settings and the setup dialog</a></li>
+                                <li><a class="guide-toc-link" href="#testing">Testing</a></li>
+                                <li><a class="guide-toc-link" href="#installing-it">Installing it</a></li>
+                                <li><a class="guide-toc-link" href="#what-about-alpaca">What about Alpaca?</a></li>
                             </ul>
                         </aside>
 
                     <div class="guide-detail-image-container">
-                        <img src="../guides/custom-ascom-driver-nina.jpg" alt="Building Custom ASCOM Drivers" class="guide-detail-image">
+                        <img src="../guides/custom-ascom-driver-nina.jpg" alt="Building Your Own ASCOM Driver" class="guide-detail-image">
                     </div>
 
-                    <div class="guide-detail-content"><p>This guide covers building ASCOM drivers to integrate custom hardware with NINA and other imaging software. It focuses on practical implementation and what actually matters for reliability.</p><p><strong>Prerequisites:</strong> You should understand serial communication (Arduino/ESP32) and basic programming. This guide focuses on what's involved in making a working driver.</p><h2 id="what-ascom-does">What ASCOM Does</h2><p>ASCOM provides standard interfaces between astronomy software and hardware. It lets NINA control your mount, camera, focuser, and other devices through a common protocol. Custom hardware needs an ASCOM driver to integrate properly.</p><p>The driver translates ASCOM method calls into commands your hardware understands, sends them over serial, and reports status back to the software.</p><h2 id="getting-started">Getting Started</h2><p>Use Visual Studio with ASCOM Platform 7 driver templates. Download <a href="https://ascom-standards.org/" target="_blank" rel="noopener">ASCOM Platform</a> and install the Visual Studio extensions. Templates generate the structure. You implement the hardware communication.</p><p>Pick your device interface:</p><ul><li><strong>ICoverCalibratorV2</strong> - Flat panels with motorized covers and lights</li><li><strong>IFocuserV3</strong> - Motorized focusers with position tracking</li><li><strong>IFilterWheelV3</strong> - Filter wheels with named positions</li><li><strong>IRotatorV3</strong> - Camera rotators with angle control</li><li><strong>ISwitchV3</strong> - Power switches and relay control</li><li><strong>ISafetyMonitorV3</strong> - Weather sensors and safety monitors</li></ul><p>Each interface defines required methods and properties. Templates include these. You fill in the serial communication logic.</p><h2 id="driver-architecture">Driver Architecture</h2><p><strong>Driver Class:</strong> Implements the ASCOM interface. Handles connection state for each client. Routes method calls to hardware class. Provides setup dialog for COM port selection.</p><p><strong>Hardware Class:</strong> Manages the serial connection. Single shared instance for all clients. Tracks actual hardware state. Runs background threads for reading serial responses.</p><p>This structure lets multiple programs connect to your driver while maintaining one hardware connection.</p><h2 id="serial-communication-pattern">Serial Communication Pattern</h2><p>When NINA calls OpenCover(), your driver sends "open" over serial. Hardware responds with status messages. Driver updates internal state and reports back to NINA.</p><p>Commands like <code>open</code>, <code>close</code>, <code>led:50</code>. Responses like <code>OPENING</code>, <code>OPEN</code>, <code>CLOSED</code>.</p><p>Run a background thread that continuously reads serial and updates state variables. Never block ASCOM method calls waiting for hardware responses. Methods must return quickly (under 1 second).</p><p>NINA polls properties like CoverState or IsMoving to track completion. Your background thread updates these as hardware sends status messages.</p><h2 id="problems-i-hit-building-mine">Problems I Hit Building Mine</h2><p>These weren't obvious from ASCOM documentation. Most broke during real imaging sessions, not bench testing.</p><p><strong>USB Serial Reliability</strong><br>Connections drop randomly. Packets get lost. Implement retry logic for failed commands. Send critical status messages multiple times from hardware with short delays between each. If one packet drops, others get through.</p><p><strong>Hardware Timing</strong><br>Servo takes 3 seconds to fully open. Without progress updates, NINA thinks the driver hung. Send status messages during operation so software knows it's executing, not stuck.</p><p><strong>Initialization Delay</strong><br>Wait 1.5 seconds after opening serial port before sending commands. Microcontroller needs time to initialize. First command fails without this delay.</p><p><strong>State Synchronization</strong><br>Send status request immediately after connecting. Syncs driver state with actual hardware position. Otherwise driver might report wrong state.</p><p><strong>Timeout Recovery</strong><br>If operation flag stays true for 10+ seconds without completion, reset it. Prevents driver from getting stuck if completion message gets lost.</p><h2 id="testing-your-driver">Testing Your Driver</h2><p><strong>ConformU</strong><br>Official ASCOM validation tool. Tests all required methods, timing, edge cases. Download from <a href="https://github.com/ASCOMInitiative/ConformU" target="_blank" rel="noopener">ASCOM GitHub</a>. Run it before releasing your driver.</p><p><strong>Break Things Deliberately</strong></p><ul><li>Unplug USB during operation</li><li>Power cycle hardware mid-command</li><li>Send rapid repeated commands</li><li>Connect multiple programs simultaneously</li></ul><p>Driver should recover from all failures without crashing or leaving hardware in bad state.</p><p><strong>Logging</strong><br>Enable ASCOM TraceLogger. Log every command sent, response received, state change. When something breaks during unattended imaging, logs are your only diagnostic.</p><h2 id="common-mistakes">Common Mistakes</h2><ul><li>Writing directly to registry instead of using ASCOM Profile object</li><li>Opening permanent modeless windows instead of modal setup dialogs</li><li>Not implementing all required interface methods</li></ul><h2 id="configuration">Configuration</h2><p>Store COM port and device settings in ASCOM Profile. Provides persistent storage across sessions. Use the Profile object, don't write directly to registry.</p><p>Setup dialog should have COM port dropdown with refresh button. If user opens setup while connected, disconnect temporarily, allow changes, reconnect after.</p><h2 id="integration">Integration</h2><p>Register driver with ASCOM using regasm or an installer. Connect in NINA via Equipment menu. Test full imaging sequence. Run unattended overnight to verify reliability under real conditions.</p>
+                    <div class="guide-detail-content"><p>If you build your own hardware, like a focuser, a flat panel or a power box, it needs an ASCOM driver before NINA and other imaging software can use it. This guide covers what goes into a driver and the problems that only showed up when mine ran through real nights.</p><p><strong>Before you start:</strong> you should be comfortable with C# and with serial communication on a microcontroller like an Arduino or an ESP32.</p><h2 id="what-a-driver-does">What a driver does</h2><p>ASCOM is a set of standard interfaces for astronomy equipment. NINA knows nothing about your hardware. It only knows how to talk to a cover calibrator, a focuser or a filter wheel. The driver sits in between: it turns calls like <code>OpenCover()</code> into commands your hardware understands, and reports the state back.</p><h2 id="getting-started">Getting started</h2><ol><li>Install the <a href="https://ascom-standards.org/" target="_blank" rel="noopener">ASCOM Platform</a> and the ASCOM developer components.</li><li>Create a new driver project in Visual Studio from the ASCOM driver templates.</li><li>Pick the device type. The template creates a class with every method and property the interface needs, and you fill in the hardware side.</li></ol><p>These are the current interface versions in ASCOM Platform 7:</p><ul><li><strong>ICoverCalibratorV2</strong> for flat panels and dust covers</li><li><strong>IFocuserV4</strong> for focusers</li><li><strong>IFilterWheelV3</strong> for filter wheels</li><li><strong>IRotatorV4</strong> for rotators</li><li><strong>ISwitchV3</strong> for power boxes and relays</li><li><strong>ISafetyMonitorV3</strong> for weather and safety sensors</li></ul><h2 id="how-the-driver-is-structured">How the driver is structured</h2><p>The template gives you two parts, and it helps to keep their jobs separate:</p><ul><li><strong>The driver class</strong> implements the ASCOM interface. NINA, the ASCOM tools and any other program that connects each get their own instance.</li><li><strong>The hardware class</strong> owns the serial port. There’s only one, shared by every connected program, and it keeps track of what the hardware is actually doing.</li></ul><p>That split is what lets NINA and a separate control app stay connected at the same time without fighting over the COM port.</p><h2 id="talking-to-the-hardware">Talking to the hardware</h2><p>Keep the serial protocol simple. Short text commands with one reply per line are easy to test by hand in a serial monitor. An example exchange, where <code>&gt;</code> is sent and <code>&lt;</code> is received:</p><pre><code>&gt; open
+&lt; OPENING
+&lt; OPEN
+&gt; close
+&lt; CLOSING
+&lt; CLOSED</code></pre><p>The most important rule is to <strong>never make NINA wait for the hardware</strong>. In Platform 7, <code>OpenCover()</code> and <code>CloseCover()</code> should return straight away. The driver sends the command, sets <code>CoverMoving</code> to true and returns. NINA then polls <code>CoverMoving</code> and <code>CoverState</code> until the move is done. The light works the same way with <code>CalibratorChanging</code>.</p><p>To make that work, run a background thread that reads the serial port all the time and updates the state as messages arrive. The ASCOM methods only send commands and read that state.</p><h2 id="problems-i-hit-with-mine">Problems I hit with mine</h2><p>None of these showed up on the desk. They all came from real nights at the telescope.</p><h3>USB serial loses messages</h3><p>Connections drop and lines get lost, especially with long cables. Retry commands that don’t get a reply, and have the hardware send important status messages a couple of times with a short delay. If one gets lost, the next one gets through.</p><h3>Slow moves look like a hang</h3><p>A cover that takes a few seconds to open looks frozen if the driver hears nothing until it’s done. Send status updates while it moves so the software knows it’s still working.</p><h3>The board needs time after connecting</h3><p>Many boards, like the Arduino Uno, restart when the serial port opens. Wait about 1.5 seconds before sending the first command, or it gets lost.</p><h3>Ask for the state when you connect</h3><p>Right after connecting, ask the hardware where it is. Otherwise the driver can report the cover as closed while it’s actually open.</p><h3>Don’t wait forever</h3><p>If a move hasn’t finished after a timeout, for example 10 seconds, stop waiting and report an error instead of leaving <code>CoverMoving</code> true forever. One lost message shouldn’t freeze the whole sequence.</p><h2 id="settings-and-the-setup-dialog">Settings and the setup dialog</h2><ul><li>Store the COM port and other settings with the ASCOM <strong>Profile</strong> object, not directly in the registry.</li><li>Give the setup dialog a COM port dropdown with a refresh button.</li><li>Make the setup dialog modal. A driver shouldn’t open windows that stay open on their own.</li><li>If someone opens the setup while connected, disconnect, apply the changes, then reconnect.</li></ul><h2 id="testing">Testing</h2><h3>ConformU</h3><p><a href="https://github.com/ASCOMInitiative/ConformU" target="_blank" rel="noopener">ConformU</a> is ASCOM’s official test tool. It checks every method and property, including how the driver handles errors. Run it before anyone else uses your driver.</p><h3>Break it on purpose</h3><ul><li>Unplug the USB cable in the middle of a move.</li><li>Power cycle the hardware during a command.</li><li>Send the same command many times quickly.</li><li>Connect NINA and another program at the same time.</li></ul><p>The driver should come back from all of these without crashing and without leaving the hardware in a strange state.</p><h3>Log everything</h3><p>Use the ASCOM TraceLogger to log every command, reply and state change. When something fails at 3 AM, the log is the only way to find out what happened.</p><h2 id="installing-it">Installing it</h2><p>Drivers are registered with ASCOM by an installer, and the ASCOM developer tools can generate an Inno Setup script for it. Then connect the driver in NINA under Equipment, run a full test sequence, and leave it running overnight before you trust it.</p><h2 id="what-about-alpaca">What about Alpaca?</h2><p><strong>ASCOM Alpaca</strong> is the network version of ASCOM. Instead of a Windows driver, the device answers ASCOM calls over the network, so it also works from Linux and macOS, and NINA can find Alpaca devices on its own. It’s worth a look if your hardware already has Wi-Fi, like an ESP32.</p>
                     </div>
 
                     <div class="back-button">
-                        <a href="../guides" class="btn-link">
-                            ← Back to Guides
+                        <a href="../guides" class="btn-link btn-secondary">
+                            ← Back to guides
                         </a>
                     </div>
 
@@ -179,20 +150,37 @@
             </div>
 
         </section>
-        <footer class="site-footer">
-            <div class="container site-footer-inner">
-                <p>&copy; 2026 AstroTaca. All images are my own, so please ask before using them.</p>
-                <ul class="site-footer-links">
-                    <li><a href="/contact">Contact</a></li>
-                    <li><a href="https://discord.gg/Xcgum8ekWb" target="_blank" rel="noopener">Discord</a></li>
-                    <li><a href="https://www.astrobin.com/users/astrotaca/" target="_blank" rel="noopener">AstroBin</a></li>
-                    <li><a href="https://youtube.com/@astrotaca" target="_blank" rel="noopener">YouTube</a></li>
-                    <li><a href="https://github.com/astrotaca" target="_blank" rel="noopener">GitHub</a></li>
-                </ul>
-            </div>
-        </footer>
 
-    </main>    <script src="../sidebar.js?v=nav-v2"></script>
+    </main>
+    <footer class="site-footer">
+    <div class="container">
+        <div class="site-footer-top">
+            <div class="site-footer-brand">
+                <a href="/" class="site-logo" aria-label="AstroTaca home">
+                    <img src="/brand/v1/astrotaca-horizontal-white.svg" alt="" class="site-logo-dark" width="947" height="130" loading="lazy">
+                    <img src="/brand/v1/astrotaca-horizontal-charcoal.svg" alt="" class="site-logo-light" width="947" height="130" loading="lazy">
+                </a>
+                <p>Astrophotography hardware, designed and assembled in Norway.</p>
+                <p><a href="mailto:support@astrotaca.com">support@astrotaca.com</a></p>
+            </div>
+            <nav class="site-footer-nav" aria-label="Footer">
+                <div>
+                    <h2>Follow AstroTaca</h2>
+                    <ul>
+                        <li><a href="https://discord.gg/Xcgum8ekWb" target="_blank" rel="noopener">Discord</a></li>
+                        <li><a href="https://youtube.com/@astrotaca" target="_blank" rel="noopener">YouTube</a></li>
+                        <li><a href="https://www.astrobin.com/users/astrotaca/" target="_blank" rel="noopener">AstroBin</a></li>
+                        <li><a href="https://github.com/astrotaca" target="_blank" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>&copy; 2026 AstroTaca. Please ask before using any of the images.</p>
+        </div>
+    </div>
+</footer>
+    <script src="../site-nav.js?v=site-v6"></script>
     <script src="../guide-toc.js"></script>
 </body>
 

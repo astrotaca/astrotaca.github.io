@@ -1,0 +1,5 @@
+# Pages that moved. Cloudflare serves these as permanent redirects.
+/about /contact 301
+/software /support 301
+# /products has no page of its own yet: the Products menu goes straight to a category.
+/products /products/flat-panels 302

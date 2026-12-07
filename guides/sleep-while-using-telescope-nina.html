@@ -17,21 +17,21 @@
     <link rel="mask-icon" href="/brand/v1/safari-pinned-tab.svg" color="#111318">
     <meta name="theme-color" content="#111318">
     <!-- /favicons -->
-    <meta name="description" content="Learn how to keep imaging overnight with a telescope using NINA automation and reliable astrophotography workflows.">
+    <meta name="description" content="How to build a NINA sequence that runs from dusk to dawn on its own, takes flats at the end and copes when something goes wrong.">
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
     <link rel="canonical" href="https://astrotaca.com/guides/sleep-while-using-telescope-nina">
-    <meta property="og:title" content="Sleep While Using Your Telescope: A Guide to NINA - AstroTaca">
-    <meta property="og:description" content="Learn how to keep imaging overnight with a telescope using NINA automation and reliable astrophotography workflows.">
+    <meta property="og:title" content="Let NINA Image All Night While You Sleep - AstroTaca">
+    <meta property="og:description" content="How to build a NINA sequence that runs from dusk to dawn on its own, takes flats at the end and copes when something goes wrong.">
     <meta property="og:url" content="https://astrotaca.com/guides/sleep-while-using-telescope-nina">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://astrotaca.com/guides/sleep-while-using-telescope-nina.jpg">
-    <meta property="og:image:alt" content="AstroTaca astrophotography preview image">
+    <meta property="og:image:alt" content="Let NINA Image All Night While You Sleep">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Sleep While Using Your Telescope: A Guide to NINA - AstroTaca">
-    <meta name="twitter:description" content="Learn how to keep imaging overnight with a telescope using NINA automation and reliable astrophotography workflows.">
+    <meta name="twitter:title" content="Let NINA Image All Night While You Sleep - AstroTaca">
+    <meta name="twitter:description" content="How to build a NINA sequence that runs from dusk to dawn on its own, takes flats at the end and copes when something goes wrong.">
     <meta name="twitter:image" content="https://astrotaca.com/guides/sleep-while-using-telescope-nina.jpg">
 
-    <title>Sleep While Using Your Telescope: A Guide to NINA - AstroTaca</title>
+    <title>Let NINA Image All Night While You Sleep - AstroTaca</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,93 +40,48 @@
         href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700;900&family=Noto+Sans:wght@400;700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="../styles.css?v=light-v3">
+    <link rel="stylesheet" href="../styles.css?v=site-v6">
 </head>
 
 <body>
+    <!-- site-header -->
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" id="site-header">
+    <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="AstroTaca home">
+            <img src="/brand/v1/astrotaca-horizontal-white.svg" alt="" class="site-logo-dark" width="947" height="130">
+            <img src="/brand/v1/astrotaca-horizontal-charcoal.svg" alt="" class="site-logo-light" width="947" height="130">
+        </a>
 
-
-    <div id="sidebar-overlay" class="sidebar-overlay"></div>
-    <div id="sidebar-container"><aside id="sidebar" class="sidebar">
-    <div class="sidebar-controls">
-        <button id="sidebar-close" class="sidebar-close" type="button" aria-label="Close menu">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
-            Close
-        </button>
-    </div>
-    <div class="sidebar-resize-handle"></div>
-    <div class="sidebar-bg"></div>
-
-    <div class="sidebar-content">
-
-        <div class="sidebar-header">
-            <a href="/" class="brand-link" aria-label="AstroTaca home" draggable="false">
-                <img src="/brand/v1/astrotaca-stacked-white.svg" alt="AstroTaca" class="sidebar-logo sidebar-logo-dark" width="1200" height="900" draggable="false">
-                <img src="/brand/v1/astrotaca-stacked-charcoal.svg" alt="AstroTaca" class="sidebar-logo sidebar-logo-light" width="1200" height="900" draggable="false">
-            </a>
-        </div>
-
-        <nav class="sidebar-nav" aria-label="Main navigation">
-            <ul>
+        <nav id="site-nav" class="site-nav" aria-label="Main">
+            <ul class="site-nav-links">
                 <li><a href="/" class="nav-link">Home</a></li>
-                <li><a href="/gallery" class="nav-link">Gallery</a></li>
-                <li><a href="/guides" class="nav-link">Guides</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-controls="nav-products-menu" data-match="/products /shop">
+                        Products
+                        <svg class="nav-dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div class="nav-dropdown-menu" id="nav-products-menu">
+                        <ul>
+                            <li><a href="/products/flat-panels">Motorized Flat Panels</a></li>
+                            <li><a href="/products/accessories">Accessories</a></li>
+                        </ul>
+                    </div>
+                </li>
                 <li><a href="/flatpanel" class="nav-link">Flat Panel</a></li>
-                <li><a href="/software" class="nav-link">Software</a></li>
-                <li><a href="/about" class="nav-link">About</a></li>
+                <li><a href="/support" class="nav-link">Support &amp; Docs</a></li>
+                <li><a href="/guides" class="nav-link">Guides</a></li>
+                <li><a href="/gallery" class="nav-link">Gallery</a></li>
                 <li><a href="/contact" class="nav-link">Contact</a></li>
             </ul>
+            <div class="site-nav-more">
+                <a href="/flatpanel#panel-interest" class="btn-link">Get availability updates</a>
+                <a href="/support#download" class="site-nav-download">Software downloads and manuals</a>
+            </div>
         </nav>
 
-        <div class="sidebar-social">
-            <ul>
-
-                <li>
-                    <a href="https://github.com/astrotaca" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                        </svg>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="https://youtube.com/@astrotaca" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                        </svg>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="https://www.astrobin.com/users/astrotaca/" target="_blank" rel="noopener" title="AstroBin" aria-label="AstroBin">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M12 2L13.09 8.26L20 9L13.09 9.74L12 16L10.91 9.74L4 9L10.91 8.26L12 2Z"/>
-                        </svg>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="https://www.paypal.com/paypalme/astrotaca" target="_blank" rel="noopener" title="PayPal" aria-label="PayPal">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M9 2h5.5c2.48 0 4.5 2.02 4.5 4.5S16.98 11 14.5 11H10v9H7V2zm3 2H9v7h4.5c1.38 0 2.5-1.12 2.5-2.5S14.88 6 13.5 6H12V4z"/>
-                        </svg>
-                    </a>
-                </li>
-
-            </ul>
-        </div>
-
-    </div>
-</aside></div>
-<main class="main-content">
-
-        <nav class="top-nav">
-            <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle light and dark mode">
+        <div class="site-header-actions">
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Light or dark mode">
                 <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4"></circle>
                     <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
@@ -135,46 +90,56 @@
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
             </button>
-        </nav>
+            <a href="/flatpanel#panel-interest" class="btn-link header-cta">Get updates</a>
+            <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+                <svg class="menu-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="menu-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+                <span class="menu-toggle-label">Menu</span>
+            </button>
+        </div>
+    </div>
+</header>
+    <!-- /site-header -->
+<main class="main-content" id="main">
 
         <section class="content-section active">
 
             <div class="container">
 
-                <header class="section-header">
-                    <h1>Sleep While Using Your Telescope: A Guide to NINA</h1>
+                <header class="section-header guide-header">
+                    <h1>Let NINA Image All Night While You Sleep</h1>
+                    <p class="guide-updated">Updated November 2026</p>
                 </header>
 
                 <div class="guide-detail">
                         <aside class="guide-toc" aria-label="Table of contents">
                             <p class="guide-toc-title">On this page</p>
                             <ul>
-                                <li><a class="guide-toc-link" href="#what-nina-does">What NINA Does</a></li>
-                                <li><a class="guide-toc-link" href="#critical-components-for-automation">Critical Components for Automation</a></li>
-                                <li><a class="guide-toc-link" href="#triggers-event-driven-actions">Triggers: Event-Driven Actions</a></li>
-                                <li><a class="guide-toc-link" href="#loop-conditions-when-to-continue">Loop Conditions: When to Continue</a></li>
-                                <li><a class="guide-toc-link" href="#filter-offsets">Filter Offsets</a></li>
-                                <li><a class="guide-toc-link" href="#target-sequence-structure">Target Sequence Structure</a></li>
-                                <li><a class="guide-toc-link" href="#key-design-decisions">Key Design Decisions</a></li>
-                                <li><a class="guide-toc-link" href="#startup-shutdown">Startup & Shutdown</a></li>
-                                <li><a class="guide-toc-link" href="#advanced-target-scheduler-plugin">Advanced: Target Scheduler Plugin</a></li>
-                                <li><a class="guide-toc-link" href="#safety-for-unattended-operation">Safety for Unattended Operation</a></li>
-                                <li><a class="guide-toc-link" href="#common-failures-and-fixes">Common Failures and Fixes</a></li>
-                                <li><a class="guide-toc-link" href="#essential-plugins">Essential Plugins</a></li>
-                                <li><a class="guide-toc-link" href="#building-reliable-automation">Building Reliable Automation</a></li>
+                                <li><a class="guide-toc-link" href="#how-the-advanced-sequencer-works">How the Advanced Sequencer works</a></li>
+                                <li><a class="guide-toc-link" href="#start-of-the-night">Start of the night</a></li>
+                                <li><a class="guide-toc-link" href="#setting-up-a-target">Setting up a target</a></li>
+                                <li><a class="guide-toc-link" href="#triggers-that-keep-the-night-going">Triggers that keep the night going</a></li>
+                                <li><a class="guide-toc-link" href="#loop-conditions-when-to-stop">Loop conditions: when to stop</a></li>
+                                <li><a class="guide-toc-link" href="#lrgb-in-one-loop">LRGB in one loop</a></li>
+                                <li><a class="guide-toc-link" href="#flats-at-the-end-of-the-night">Flats at the end of the night</a></li>
+                                <li><a class="guide-toc-link" href="#end-of-the-night">End of the night</a></li>
+                                <li><a class="guide-toc-link" href="#when-nobody-is-watching">When nobody is watching</a></li>
+                                <li><a class="guide-toc-link" href="#when-things-go-wrong">When things go wrong</a></li>
+                                <li><a class="guide-toc-link" href="#plugins-worth-installing">Plugins worth installing</a></li>
+                                <li><a class="guide-toc-link" href="#test-it-before-you-trust-it">Test it before you trust it</a></li>
                             </ul>
                         </aside>
 
                     <div class="guide-detail-image-container">
-                        <img src="../guides/sleep-while-using-telescope-nina.jpg" alt="Sleep While Using Your Telescope: A Guide to NINA" class="guide-detail-image">
+                        <img src="../guides/sleep-while-using-telescope-nina.jpg" alt="Let NINA Image All Night While You Sleep" class="guide-detail-image">
                     </div>
 
-                    <div class="guide-detail-content"><p>This guide covers building NINA sequences that handle target acquisition through shutdown, manage failures automatically, and let you sleep while imaging.</p><p><strong>Prerequisites:</strong> You should know how to connect your equipment to NINA and run a basic sequence. This guide focuses on building reliable, unattended automation.</p><h2 id="what-nina-does">What NINA Does</h2><p>NINA is sequencing software. It controls your mount, camera, focuser, filter wheel, and guider to execute a defined plan.</p><p>The <strong>Advanced Sequencer</strong> uses three container types:</p><ul><li><strong>Sequential containers</strong> execute instructions top to bottom</li><li><strong>Parallel containers</strong> run multiple instructions simultaneously</li><li><strong>Deep Sky Object containers</strong> hold target-specific coordinates and settings</li></ul><p>Within containers, you add <strong>instructions</strong> (commands), <strong>triggers</strong> (event-driven actions), and <strong>loop conditions</strong> (criteria for when to continue or stop).</p><h2 id="critical-components-for-automation">Critical Components for Automation</h2><h2 id="triggers-event-driven-actions">Triggers: Event-Driven Actions</h2><p>Triggers fire automatically when conditions are met. They evaluate after every instruction and execute without stopping the sequence.</p><ul><li><strong>AF After HFR Increase</strong> Monitors star sharpness and refocuses automatically when HFR exceeds your threshold.</li><li><strong>AF After Temperature Change</strong> Refocuses when ambient temperature shifts.</li><li><strong>Center After Drift</strong> Plate solves periodically and recenters if the target drifts.</li><li><strong>Meridian Flip</strong> Handles flips when crossing the meridian.</li><li><strong>Settle Before Exposure</strong> Waits for guiding to stabilize before exposures.</li><li><strong>Restore Guiding</strong> Automatically restarts guiding if it stops.</li></ul><h2 id="loop-conditions-when-to-continue">Loop Conditions: When to Continue</h2><p>Loop conditions determine whether a container repeats. Multiple conditions stack (all must remain true).</p><ul><li><strong>Loop Until Time</strong>: Stops at Nautical Dawn or Astronomical Dawn.</li><li><strong>Loop While Altitude Above Horizon</strong>: Stops when the target drops below your horizon limit.</li></ul><p>Example: Loop Until Time (Nautical Dawn) AND Loop While Altitude Above Horizon.</p><h2 id="filter-offsets">Filter Offsets</h2><p>Filter offsets let NINA adjust focus instantly when switching filters. Use the Filter Offset Calculator plugin to set this up once and save time.</p><h2 id="target-sequence-structure">Target Sequence Structure</h2><p>Here’s how I structure my LRGB target sequences:</p><ul><li>Global Trigger: Meridian Flip</li><li>Target-Level Triggers: Restore Guiding, Center After Drift, AF After Temp Change, AF After HFR Increase</li><li>Loop Conditions: Until Nautical Dawn, While Altitude Above Horizon</li><li>Instructions: Wait until above horizon, Run Autofocus, Slew and Center, Set Tracking, Start Guiding</li><li>Imaging: LRGB exposures with dithering</li></ul><img src="/guides/nina-sequence-sleep.jpg" alt="LRGB target sequence structure in NINA" class="guide-detail-image"><h2 id="key-design-decisions">Key Design Decisions</h2><ul><li>3L : 1R : 1G : 1B ratio for efficiency</li><li>Single dither after a full filter cycle</li><li>Filter rotation to distribute exposures</li><li>Smart Exposure over Take Exposure for reliability</li></ul><h2 id="startup-shutdown">Startup & Shutdown</h2><ul><li>Startup: Cool camera, unpark mount, connect to PHD2, run checks</li><li>Shutdown: Stop guiding, warm camera, park mount, disconnect equipment</li></ul><h2 id="advanced-target-scheduler-plugin">Advanced: Target Scheduler Plugin</h2><p>For complex multi-target sessions, the Target Scheduler plugin can select optimal targets automatically.</p><h2 id="safety-for-unattended-operation">Safety for Unattended Operation</h2><ul><li>Weather Monitoring: Add Loop While Safe</li><li>Hardware Safety: Use limit switches/safety relay</li><li>Error Handling: Define retries and fallback behavior</li><li>Remote Access: AnyDesk, TeamViewer, Ground Station plugin</li></ul><h2 id="common-failures-and-fixes">Common Failures and Fixes</h2><ul><li>Autofocus inconsistent → check step size, use Hocus Focus</li><li>Target drifts despite guiding → add Center After Drift, verify PHD2, balance mount</li><li>Filter changes cause guide star loss → disable guiding during filter change, restore guiding</li><li>Sequence stops unexpectedly → check loop conditions, USB reliability, NINA logs</li></ul><h2 id="essential-plugins">Essential Plugins</h2><ul><li>Hocus Focus</li><li>Filter Offset Calculator</li><li>TPPA (Three Point Polar Alignment)</li><li>Advanced Sequencer Validator</li><li>Ground Station</li><li>Discord Alert / Pushover</li></ul><h2 id="building-reliable-automation">Building Reliable Automation</h2><p>Start simple. Build one working target with basic triggers and loop conditions. Once solid, add complexity. Test failures (disconnect USB, cover guide scope, etc.) until your sequence recovers reliably.</p>
+                    <div class="guide-detail-content"><p>The goal is simple: start the sequence in the evening, go to bed, and wake up to a parked mount, a warm camera, a full night of subs and a set of flats. NINA’s Advanced Sequencer can do all of that, but only if the sequence is built for the things that go wrong at 3 AM.</p><p>This guide assumes you can already connect your equipment in NINA, plate solve and take an exposure. It’s written for NINA 3.</p><h2 id="how-the-advanced-sequencer-works">How the Advanced Sequencer works</h2><p>A sequence has three areas that run in order: <strong>Start</strong>, <strong>Target</strong> and <strong>End</strong>. Start gets the equipment ready, Target holds one or more targets, and End shuts everything down. Inside them you build with four kinds of items:</p><ul><li><strong>Instructions</strong> do one thing, like slewing, running autofocus or taking exposures. They run from top to bottom.</li><li><strong>Containers</strong> group instructions. A Deep Sky Object container also holds the target’s coordinates.</li><li><strong>Triggers</strong> watch for something during the night, like the target drifting or the stars getting soft, and step in when it happens.</li><li><strong>Loop conditions</strong> decide how long a container keeps repeating, for example until dawn or until the target sets.</li></ul><p>Triggers and loop conditions are what make a sequence work without you. Instructions alone only work on a perfect night.</p><h2 id="start-of-the-night">Start of the night</h2><p>Connect all your equipment before you press start. Then put the things that only happen once in the Start area:</p><ol><li><strong>Cool Camera</strong>, with a duration of a few minutes so it doesn’t cool all at once.</li><li><strong>Wait for Time</strong>, set to astronomical dusk for LRGB or nautical dusk for narrowband.</li><li><strong>Unpark Scope</strong>.</li></ol><p class="guide-note"><strong>Imaging far north?</strong> In Norway the sky never gets astronomically dark in summer. Use nautical dusk and dawn in that part of the year, or the sequence will wait for a darkness that never comes.</p><h2 id="setting-up-a-target">Setting up a target</h2><p>Each target gets its own Deep Sky Object container. These instructions start every target:</p><ol><li><strong>Wait until Above Horizon</strong>, with an offset that clears your trees and roof. If your view is blocked up to 25 degrees, set the offset to 25.</li><li><strong>Slew and Center</strong>, which plate solves and puts the target where you framed it.</li><li><strong>Run Autofocus</strong>.</li><li><strong>Start Guiding</strong>.</li></ol><p>After that comes the imaging loop with the exposures, and the triggers and loop conditions below.</p><h2 id="triggers-that-keep-the-night-going">Triggers that keep the night going</h2><p>Triggers are checked between instructions while the target runs. These are the ones worth adding to every target, with values that are a good place to start:</p><ul><li><strong>Meridian Flip</strong> flips the mount when the target crosses the meridian, then recenters and restarts guiding. Add it as a global trigger so it covers every target.</li><li><strong>Center After Drift</strong> plate solves every few exposures and recenters if the target has moved too far. Checking after every exposure with a limit of about 3 arcminutes suits a small refractor.</li><li><strong>Restore Guiding</strong> restarts guiding if it stops, for example after a cloud passes.</li><li><strong>AF After HFR Increase</strong> refocuses when the stars get bigger. A 7% increase over the last 5 frames is a good start. Set it lower and NINA refocuses all night.</li><li><strong>AF After Temperature Change</strong> refocuses as the night cools. About 1 °C works for a small refractor.</li></ul><p>Two autofocus triggers can sound like too much, but they catch different things. The temperature trigger refocuses before the stars get soft, and the HFR trigger catches everything else.</p><h2 id="loop-conditions-when-to-stop">Loop conditions: when to stop</h2><p>A target keeps imaging as long as all of its loop conditions are true. When one of them fails, NINA moves on to the next target, or to the End area if there are none left. These two cover most nights:</p><ul><li><strong>Loop Until Time</strong>, set to dawn. Nautical dawn gives you more time, but the sky is already brightening, which hurts LRGB more than narrowband. For broadband, astronomical dawn is the safer choice.</li><li><strong>Loop While Altitude Above Horizon</strong> stops the target when it sinks below your horizon.</li></ul><h2 id="lrgb-in-one-loop">LRGB in one loop</h2><p>Instead of shooting all the luminance first and the colors after, rotate through the filters inside the loop. If clouds come in after midnight, you still have some of every filter instead of a pile of luminance and nothing else.</p><ul><li><strong>Ratio:</strong> 3 luminance for every 1 red, 1 green and 1 blue. Luminance carries the detail, so it gets the most time.</li><li><strong>Smart Exposure</strong> changes the filter and takes the exposures in one instruction, so each filter is one line in the loop.</li><li><strong>Dither once per cycle</strong>, after the blue exposure, instead of after every frame. Dithering takes time, and once per cycle is enough when you collect a lot of subs.</li><li><strong>Filter offsets</strong> let NINA adjust the focus when it changes filter instead of running a full autofocus. Run autofocus on each filter a few times, note the average positions, and enter the differences in NINA’s filter wheel settings.</li></ul><h2 id="flats-at-the-end-of-the-night">Flats at the end of the night</h2><p>Flats have to be taken with the camera and focus exactly as they were during the night. The easiest time is right after the last target, before anything has moved.</p><p>With a flat panel that NINA controls, this goes in the End area. Train each filter once in the Flat Wizard, then add a <strong>Trained Flat Exposure</strong> for each filter. It closes the cover, turns the light on at the trained brightness, takes the flats and turns the light off. Turn on keep closed on the last one so the cover stays shut for the day.</p><p>This is why I started building <a href="../flatpanel">my own motorized flat panel</a>. My <a href="flat-frames">flat frames guide</a> covers what flats fix and how to get them right. Without a panel that NINA can control, take your flats in the morning before you touch anything.</p><h2 id="end-of-the-night">End of the night</h2><ol><li><strong>Stop Guiding</strong>.</li><li><strong>Park Scope</strong>.</li><li><strong>Warm Camera</strong>, again over a few minutes.</li><li>A message to your phone that the night is done, see below.</li></ol><h2 id="when-nobody-is-watching">When nobody is watching</h2><p>A sequence that runs without you needs a way to protect itself and a way to tell you when something goes wrong.</p><ul><li><strong>Weather:</strong> a cloud or rain sensor connected as a safety monitor. Add <strong>Loop While Safe</strong> to each target so imaging stops when it turns unsafe, and make sure the End area parks the mount.</li><li><strong>Notifications:</strong> the Ground Station plugin can send a message to your phone, for example through Pushover, Telegram or email, when the sequence fails or finishes.</li><li><strong>Remote access:</strong> AnyDesk, TeamViewer or RustDesk let you check the imaging PC from bed instead of walking outside.</li><li><strong>USB:</strong> a lot of night-time failures come from USB. Use short, good cables and a powered hub, and turn off USB power saving in Windows.</li></ul><h2 id="when-things-go-wrong">When things go wrong</h2><ul><li><strong>Autofocus gives a different result every run:</strong> check the step size and backlash settings, and try the Hocus Focus plugin, which is better at detecting stars.</li><li><strong>The target slowly drifts out of the frame:</strong> add Center After Drift and check that PHD2 is guiding well.</li><li><strong>Guiding fails after the meridian flip:</strong> check that the flip settings recenter the target and allow a few seconds to settle before imaging starts again.</li><li><strong>The target ended long before dawn:</strong> check the loop conditions. A wrong dawn setting or a horizon offset that’s too high is the usual cause.</li><li><strong>The sequence stopped in the middle of the night:</strong> read the log. NINA writes one log file per session to <code>%LOCALAPPDATA%\NINA\Logs</code>, and the last lines before it stopped usually say why.</li></ul><h2 id="plugins-worth-installing">Plugins worth installing</h2><ul><li><strong>Three Point Polar Alignment</strong> for polar alignment through the main camera.</li><li><strong>Hocus Focus</strong> for better star detection and autofocus.</li><li><strong>Ground Station</strong> for notifications to your phone.</li><li><strong>Target Scheduler</strong> if you image several targets and want NINA to pick the best one for each part of the night.</li></ul><h2 id="test-it-before-you-trust-it">Test it before you trust it</h2><p>Build one target with the basics first and run it on a clear night while you’re still awake. Then try to break it: unplug a USB cable, cover the guide scope, stop guiding by hand. When the sequence recovers on its own every time, it’s ready for a night without you.</p>
                     </div>
 
                     <div class="back-button">
-                        <a href="../guides" class="btn-link">
-                            ← Back to Guides
+                        <a href="../guides" class="btn-link btn-secondary">
+                            ← Back to guides
                         </a>
                     </div>
 
@@ -183,20 +148,37 @@
             </div>
 
         </section>
-        <footer class="site-footer">
-            <div class="container site-footer-inner">
-                <p>&copy; 2026 AstroTaca. All images are my own, so please ask before using them.</p>
-                <ul class="site-footer-links">
-                    <li><a href="/contact">Contact</a></li>
-                    <li><a href="https://discord.gg/Xcgum8ekWb" target="_blank" rel="noopener">Discord</a></li>
-                    <li><a href="https://www.astrobin.com/users/astrotaca/" target="_blank" rel="noopener">AstroBin</a></li>
-                    <li><a href="https://youtube.com/@astrotaca" target="_blank" rel="noopener">YouTube</a></li>
-                    <li><a href="https://github.com/astrotaca" target="_blank" rel="noopener">GitHub</a></li>
-                </ul>
-            </div>
-        </footer>
 
-    </main>    <script src="../sidebar.js?v=nav-v2"></script>
+    </main>
+    <footer class="site-footer">
+    <div class="container">
+        <div class="site-footer-top">
+            <div class="site-footer-brand">
+                <a href="/" class="site-logo" aria-label="AstroTaca home">
+                    <img src="/brand/v1/astrotaca-horizontal-white.svg" alt="" class="site-logo-dark" width="947" height="130" loading="lazy">
+                    <img src="/brand/v1/astrotaca-horizontal-charcoal.svg" alt="" class="site-logo-light" width="947" height="130" loading="lazy">
+                </a>
+                <p>Astrophotography hardware, designed and assembled in Norway.</p>
+                <p><a href="mailto:support@astrotaca.com">support@astrotaca.com</a></p>
+            </div>
+            <nav class="site-footer-nav" aria-label="Footer">
+                <div>
+                    <h2>Follow AstroTaca</h2>
+                    <ul>
+                        <li><a href="https://discord.gg/Xcgum8ekWb" target="_blank" rel="noopener">Discord</a></li>
+                        <li><a href="https://youtube.com/@astrotaca" target="_blank" rel="noopener">YouTube</a></li>
+                        <li><a href="https://www.astrobin.com/users/astrotaca/" target="_blank" rel="noopener">AstroBin</a></li>
+                        <li><a href="https://github.com/astrotaca" target="_blank" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>&copy; 2026 AstroTaca. Please ask before using any of the images.</p>
+        </div>
+    </div>
+</footer>
+    <script src="../site-nav.js?v=site-v6"></script>
     <script src="../guide-toc.js"></script>
 </body>
 

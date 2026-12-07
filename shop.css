@@ -944,7 +944,7 @@
 
     .pd-gallery {
         position: sticky;
-        top: 1.5rem;
+        top: calc(var(--header-height) + 1.5rem);
     }
 }
 
@@ -1084,7 +1084,6 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    margin-left: auto;
     padding: 0.5rem 0.9rem;
     border: 1px solid var(--border-color);
     border-radius: 999px;

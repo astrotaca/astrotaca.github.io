@@ -50,6 +50,12 @@ async function main() {
     assert.equal(target.pathname, route.replace(/\.html$/, '').replace(/\/$/, ''));
     assert.equal(target.search, '?check=1');
   }
+  // Pages that moved keep working through _redirects.
+  for (const [from, to, status] of [['/about', '/contact', 301], ['/software', '/support', 301], ['/products', '/products/flat-panels', 302]]) {
+    const moved = await fetch(new URL(from, base), { redirect: 'manual' });
+    assert.equal(moved.status, status, `${from}: redirect status`);
+    assert.equal(new URL(moved.headers.get('location'), base).pathname, to, `${from}: redirects to ${to}`);
+  }
   // Shop API: products always answers (empty until the shop is configured); unknown routes are JSON 404s.
   const products = await fetch(new URL('/api/products', base));
   assert.equal(products.status, 200, '/api/products: status');

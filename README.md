@@ -4,14 +4,14 @@ My astrophotography website, with my image gallery, some guides I've written, an
 
 ## How it's built
 
-It's a static site (plain HTML, CSS and JavaScript, no framework). A small Node script, `build.js`, generates the pages so I'm not pasting the sidebar and the gallery cards into every file by hand.
+It's a static site (plain HTML, CSS and JavaScript, no framework). A small Node script, `build.js`, generates the pages so I'm not pasting the header, footer and gallery cards into every file by hand.
 
 The content lives in two data files:
 
 - `gallery-data.js` for the images and their acquisition details
 - `guides-data.js` for the guides
 
-The build reads those and writes out the home page cards, the gallery and guides pages, and each individual gallery and guide page. It also drops the shared sidebar into every page and fills in the per-page meta tags (title, canonical link, social preview image).
+The build reads those and writes out the home page cards, the gallery and guides pages, and each individual gallery and guide page. It also puts the shared header and footer on every page and fills in the per-page meta tags (title, canonical link, social preview image).
 
 Deployed from GitHub to Cloudflare Workers + Static Assets. Cloudflare handles hosting, DNS, HTTPS, caching and the existing domain security rules.
 
@@ -22,7 +22,22 @@ node build.js      # generate the pages
 npx serve .        # preview locally
 ```
 
-Rebuild after changing a data file, a page template, or the sidebar. CSS and image changes don't need a rebuild.
+Rebuild after changing a data file, a page template, `site-header.html` or `site-footer.html`. CSS and image changes don't need a rebuild.
+
+## Adding a guide
+
+Add an entry to `guides-data.js` with an `id`, `title`, `category` (`basics` or `advanced`), `updated` date (`YYYY-MM-DD`, shown as "Updated November 2026"), `shortDescription`, a 900 px wide card image in `guides/previews/` and a 1920 × 1080 header image in `guides/`. The build creates `guides/<id>.html` on its own and fills in the title, description, links and sitemap entry.
+
+The text goes in `fullContent` as a list of blocks:
+
+- `heading` (also listed in the "On this page" contents) and `subheading`
+- `paragraph`, and `note` for a highlighted tip
+- `list` for bullet points and `steps` for a numbered list
+- `figure` for an image with a caption (`src`, `alt`, `caption`)
+- `compare` for two figures side by side, such as before and after
+- `code` for a code or terminal example
+
+Text can contain simple HTML such as `<strong>` and links.
 
 ## Cloudflare deployment
 
@@ -56,8 +71,11 @@ The shop is switched off until launch: with `SHOP_ENABLED` set to `"false"` in `
 ```
 build.js                         build script
 gallery-data.js, guides-data.js  content for the gallery and guides
-sidebar.html                     shared sidebar, injected at build time
-sidebar.js, gallery-filter.js    runtime behavior (menu, filtering)
+site-header.html, site-footer.html  shared header and footer, added at build time
+site-nav.js, gallery-filter.js   runtime behavior (phone menu, theme, filtering)
+flatpanel.html, flatpanel.css    flat panel page (/flatpanel)
+products/                        shop-style category grids (/products/...)
+support.html                     support and documentation (/support)
 shop.html, shop.js, shop.css     shop page and cart
 worker/                          shop API (Cloudflare Worker, /api/* only)
 scripts/check-secrets.js         blocks commits and builds that contain keys
@@ -65,43 +83,91 @@ test/                            shop API tests (npm test)
 styles.css                       styles
 *.html                           pages, written by the build
 gallery/, guides/                individual image and guide pages
-images/, avatar/                 assets
+images/, brand/                  assets
 ```
 
 The data files are the source of truth, so I edit those and rebuild instead of editing the generated HTML directly.
 
 ## Brand assets
 
-`brand/v1/` contains the production website assets from [AT-Brand-Kit](https://github.com/astrotaca/AT-Brand-Kit), revision `706c73d9991e14867d511f7aefb991daad9192ef`. The stacked white SVG is used in dark mode and the charcoal SVG in light mode, in the sidebar and expanded mobile menu. The sidebar has no age/student subtitle. CSS switches the two assets with the saved theme. The top bar stays unbranded when the sidebar is hidden. Both SVGs include outlined lettering and need no additional font.
+`brand/v1/` contains the production website assets from [AT-Brand-Kit](https://github.com/astrotaca/AT-Brand-Kit), revision `706c73d9991e14867d511f7aefb991daad9192ef`. The header and footer use a horizontal version of the logo (`astrotaca-horizontal-white.svg` in dark mode, `astrotaca-horizontal-charcoal.svg` in light mode), made from the same mark and outlined lettering as the stacked logos, so they need no extra font. CSS switches the two with the saved theme.
 
-`sidebar.html` and `build.js` provide the shared logo and icon markup. The root page templates use the branded social card; gallery and guide detail pages retain their own image previews. Rebuild with `node build.js` after changing these templates. The root favicon files are fallbacks for browsers that request them automatically.
+The root page templates use the branded social card; gallery and guide detail pages keep their own image previews. The root favicon files are fallbacks for browsers that request them automatically.
 
-The `/brand/v1/` paths version the brand assets. Shared styles use `light-v3` and navigation scripts use `nav-v2` query versions in `build.js` to keep cached files in sync with the page markup. Use a new version when replacing them.
+The `/brand/v1/` paths version the brand assets. `styles.css`, `site-nav.js` and `gallery-filter.js` get a `?v=site-v6` query from `build.js` so cached files stay in step with the page markup. Use a new version when you replace them.
 
-Light-mode overrides live at the end of `styles.css`: a white sidebar, off-white page, blue navigation and focus states, subtle card shadows and contrasting form borders. Product-page teal accents remain in `flatpanel.css`. Layout and dark-mode styling are shared with the existing site.
+Light-mode overrides live at the end of `styles.css`: a white header and footer, off-white page, blue navigation and focus states, subtle card shadows and contrasting form borders.
 
 ## Navigation
 
-Below 1200px, the menu has a sticky Close button, closes with Escape, and returns keyboard focus to the opener. The open menu contains Tab navigation and disables the page behind it; the closed sidebar is excluded from keyboard and screen-reader navigation. Desktop navigation remains available at 1200px and above.
+Every page has the same sticky header, a dark bar in three columns: the logo on the left, the links in the middle (Home, Products, Flat Panel, Support & Docs, Guides, Gallery and Contact) and the theme switch and one small button on the right. The logo also links home, but not everyone knows that, so Home is a link of its own. Seven links are few enough to take in at a glance. The button is "Get updates" before launch and becomes "Shop" once the shop is switched on. The current page gets a blue line along the bottom of the header, like a tab.
 
-Image and guide filters are native buttons with `aria-pressed` state. Tab moves between them; Enter or Space selects a category. Shared menu markup comes from `sidebar.html` and `build.js`, while the filter buttons are in the gallery and guides page templates.
+Products is a dropdown, like the category menu on astronomy shops: Motorized Flat Panels and Accessories, each a grid of listings under `/products/`. On a computer it opens when the mouse moves over it, and also on click, Enter or Space, so it works with a keyboard and on touch screens; Escape, clicking elsewhere or tabbing away closes it. In the phone menu it opens in place. Its button has `data-match="/products /shop"`, so Products stays marked on those pages. Add new categories to the dropdown in `site-header.html`. Flat Panel comes right after it and goes straight to the product's own page.
 
-On desktop, dragging the logo resizes the sidebar like its background. Logo images and their link disable native image dragging and selection. A horizontal movement of at least 5 pixels counts as a resize and suppresses the resulting link click; an ordinary click or keyboard activation still opens Home.
+There's no About page. Other astronomy hardware makers don't have one, and a page about one person makes the business look smaller than it is. Contact says "AstroTaca is based in Norway." instead. `/about` redirects there. Norway stays on the site on purpose: buyers need to know where orders ship from, because EU buyers may pay import VAT on parcels from Norway.
+Below 1100px (where the seven links stop fitting) the links move into a menu that opens under the header. The button is labelled "Menu" in words, the open menu disables the page behind it, Escape closes it and returns focus to the button. The phone menu also has the updates (or Shop) button and a direct link to the software and manuals.
+
+The footer only has what the header doesn't: one line about the products ("Astrophotography hardware, designed and assembled in Norway."), the email address (support@astrotaca.com), the community links (Discord, YouTube, AstroBin, GitHub) and, once the shop is on, the terms of sale. It doesn't repeat the header's links.
+
+The header and footer live in `site-header.html` and `site-footer.html`. Elements marked `data-shop-only` are removed while the shop is off and `data-shop-off` ones once it's on (`SHOP_ENABLED` in `wrangler.jsonc`, or `npm run dev:shop`), so no link points at a page that isn't deployed. `scripts/shop-enabled.js` holds that check for both `build.js` and `build-cloudflare.js`. The build fails if a page ends up without exactly one header and one footer.
+
+Image and guide filters are native buttons with `aria-pressed` state. Tab moves between them; Enter or Space selects a category.
 
 ## Homepage
 
-`index.html` and `home.css` arrange Home as two featured guides, a compact flat-panel section, then the latest four images. Both grids reuse the same cards and responsive layout as Gallery and Guides. `buildIndex` in `build.js` selects guides by ID and reads images from the existing data files. There are no homepage filters; the collection pages retain their complete collections and filters. Missing featured guides fail the build.
+`index.html` and `home.css` arrange Home: the flat panel (heading, one sentence, the buttons and the render), four short facts about it, then two featured guides, using the same cards as Guides. The images are one click away in Gallery. `buildIndex` in `build.js` picks the guides by ID and fails the build if one is missing from `guides-data.js`.
+
+## Products pages
+
+`products/flat-panels.html` (Motorized Flat Panels) and `products/accessories.html` (Accessories) are shop-style category pages: listings as cards in a grid (`.product-grid`, `.product-card`), each with a picture, name, one line and a status dot. Until the shop opens, Motorized Flat Panels shows one "In development" card that links to the flat panel page, and Accessories says what will be listed there. At launch, each telescope gets its own listing in the Motorized Flat Panels grid, the same way other astronomy shops list one panel per telescope. Don't name the telescopes a panel fits anywhere else on the site. Software is free and not something you shop for, so it stays off these pages. `/products` has no page of its own and redirects (302) to Motorized Flat Panels.
+
+The pages in `products/` use absolute paths (`/styles.css`, `/site-nav.js`) because they sit one folder down.
 
 ## Flat panel page
 
-Edit product copy in `flatpanel.html` and its scoped styles in `flatpanel.css`, then run the build to refresh shared navigation. The page presents customer features, NINA automation, 4,096 brightness levels (12-bit), public setup guides, and the existing interest form. Keep implementation details and private repository links out of published content.
+`flatpanel.html` and `flatpanel.css` follow the layout astronomy shops use for a product: the render on the left and the name, status, one sentence, three highlights and the "Get availability updates" and "Will it fit?" buttons on the right, so all of that is on screen without scrolling. Under it come Features (a bullet list), Specifications (a table) and Get availability updates (`#panel-interest`). Keep it to what a buyer compares: setup steps belong on Support & Docs. Fill in the sizes, dew shield range and weight in the specifications when the final panel is done.
 
-The flat panel page and the home page use design renders supplied by the owner: `images/flatpanel/panel-on-refractor-wide.jpg` (16:10, page hero), `panel-on-refractor.jpg` and `panel-on-refractor-side.jpg` (4:3, home page and shop). They are cropped around the panel from the original 1920 × 1080 renders. The panel remains in development and is not available to order.
+In Get availability updates the form comes straight after the heading on a phone, so the email field is on screen as soon as someone taps the button; on a computer it sits on the right. The measuring steps (`#fit`) are folded into "Will it fit? How to measure the dew shield" (a `<details>`), and the "Will it fit?" and "how to measure" links open it. The button and the form both say "Get availability updates", so the promise is the same everywhere.
+Edit the copy in `flatpanel.html` and its styles in `flatpanel.css`, then run the build to refresh the shared header and footer. Keep implementation details and private repository links out of published content.
+
+The flat panel page and the home page use design renders supplied by the owner: `images/flatpanel/panel-on-refractor-wide.jpg` (16:10, the flat panel page), `panel-on-refractor.jpg` and `panel-on-refractor-side.jpg` (4:3, home page, Motorized Flat Panels and shop). They are cropped around the panel from the original 1920 × 1080 renders. The panel remains in development and is not available to order.
+
+## Support & Docs page
+
+`support.html` (`/support`, "Support & Docs" in the header) is for anyone who has a panel, so it's in the header and the downloads are the first thing on it. Like the downloads page on other astronomy shops, each product gets a panel (`#download`) listing its software, quick start, manual and firmware, with what it works with, what it needs and the support email beside it. Under that come the setup steps (`#setup`) and how to get help (`#help`): email, the contact form or Discord. Add a panel for each new product. Downloads and manuals live in the public [AT-Downloads](https://github.com/astrotaca/AT-Downloads) repository.
+
+`_redirects` sends old URLs to their new pages: `/about` to `/contact` and `/software` to `/support` (permanent, 301), and `/products` to `/products/flat-panels` (temporary, 302). Cloudflare reads it from `dist/`, and `build-cloudflare.js` copies it there. Add a line to it whenever a page moves.
+## Guide images
+
+Every guide image is 1920 × 1080 with a 16px white split line that leans 16px from top to bottom (x 933 to 948 at the top, 917 to 932 at the bottom) and a soft light spill on its left. `guides/previews/` has the same image at 900 × 506 for the cards. Keep new guide images in the same style.
+
+## Design rules
+
+These came out of an audit of every page in both themes and a comparison with other astronomy shops. Keep them when adding pages or styles:
+
+- Everything lines up with the header. `.container` and the header use the same side padding (`--gutter`: 4rem, 2rem below 1250px, 1rem below 769px), so no page gets its own width or padding.
+- Page titles are left-aligned, with an optional `.lead` line under them.
+- One accent colour. Headings use `--heading-color`; blue is only for links, buttons and the current page.
+- Buttons and labels are in sentence case ("Send message", "Wide field"). The main action is a filled `.btn-link`; secondary actions ("View full resolution", "Back to gallery") use `.btn-link.btn-secondary`.
+- Pages with a form put it in a main column and a `.side-card` on the right (Contact), which stacks under the main column below 900px.
+- Long pages get an "On this page" list (`.guide-toc` and `guide-toc.js`, used by the guides). It shows from 1280px and stops above the footer.
+
+- Text contrast is at least 4.5:1 (3:1 for large headings) in both themes. In dark mode the brand blue `--accent-color` is too dark for text, so links use `--accent-text` and the brand blue stays on buttons, borders and underlines. Grey text uses `--gray-text`.
+- The base font size is 16px. Small print (captions, form notes) stays at 0.85rem or larger.
+- Long text stops at about 75 characters a line (`max-width: 65ch`).
+- Links inside sentences are underlined, so they don't rely on colour alone. Links with a class (buttons, cards, header, footer) keep their own style.
+- Headings go in order: one h1 per page, then h2, then h3. Card titles are h2 on Gallery and Guides (right under the h1) and h3 on Home (under a section h2).
+- A card's image is decorative (`alt=""`) when the card's title follows it, so screen readers don't read the title twice. Gallery images keep their descriptions.
+- Pages don't fade in on load.
+
+## Writing style
+
+Product, support, shop and contact pages speak as AstroTaca, the business, not as one person: no "I", "me" or "my", no maker story and no About page. Use plain sentences that need no subject ("Leave your email and telescope model to hear when..."). Guides and gallery notes can stay in first person, since they're written by the person who took the images. Write in plain sentences with real numbers and details. No em dashes, no three-word slogans like "Close. Illuminate. Capture.", and no filler words such as "seamless", "effortless" or "elevate". Write what a buyer compares (what it does, what it works with, sizes) and leave out lines other shops wouldn't have, such as "tested on my own setup" or "I answer every message myself".
 
 ## License
 
 The code (build script, styles, JavaScript, page markup) is licensed under the [MIT License](LICENSE).
 
-The photographs and other images in `images/`, `guides/`, and `avatar/` are **not** covered by that license — they are © taca, all rights reserved. If you'd like to use one, [get in touch](https://astrotaca.com/contact).
+The photographs and other images in `images/`, `guides/` and `avatar/` are **not** covered by that license. They are © taca, all rights reserved. If you'd like to use one, [get in touch](https://astrotaca.com/contact).
 
 The AstroTaca marks in `brand/` and the root favicon and touch-icon files are also excluded from the code's MIT license; all rights reserved.

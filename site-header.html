@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Site header</title>
+</head>
+<body>
+
+<!--
+    build.js copies this <header> into every page.
+    data-shop-only: removed while the shop is off. data-shop-off: removed once the shop is on.
+    Flat Panel is the product's own page. Products is a dropdown like a shop's category menu:
+    each entry is a grid of listings (one per telescope for the flat panels, once the shop opens).
+-->
+<header class="site-header" id="site-header">
+    <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="AstroTaca home">
+            <img src="/brand/v1/astrotaca-horizontal-white.svg" alt="" class="site-logo-dark" width="947" height="130">
+            <img src="/brand/v1/astrotaca-horizontal-charcoal.svg" alt="" class="site-logo-light" width="947" height="130">
+        </a>
+
+        <nav id="site-nav" class="site-nav" aria-label="Main">
+            <ul class="site-nav-links">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-controls="nav-products-menu" data-match="/products /shop">
+                        Products
+                        <svg class="nav-dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div class="nav-dropdown-menu" id="nav-products-menu">
+                        <ul>
+                            <li><a href="/products/flat-panels">Motorized Flat Panels</a></li>
+                            <li><a href="/products/accessories">Accessories</a></li>
+                        </ul>
+                    </div>
+                </li>
+                <li><a href="/flatpanel" class="nav-link">Flat Panel</a></li>
+                <li><a href="/support" class="nav-link">Support &amp; Docs</a></li>
+                <li><a href="/guides" class="nav-link">Guides</a></li>
+                <li><a href="/gallery" class="nav-link">Gallery</a></li>
+                <li><a href="/contact" class="nav-link">Contact</a></li>
+            </ul>
+            <div class="site-nav-more">
+                <a href="/shop" class="btn-link" data-shop-only>Shop</a>
+                <a href="/flatpanel#panel-interest" class="btn-link" data-shop-off>Get availability updates</a>
+                <a href="/support#download" class="site-nav-download">Software downloads and manuals</a>
+            </div>
+        </nav>
+
+        <div class="site-header-actions">
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Light or dark mode">
+                <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                </svg>
+                <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+            <a href="/shop" class="btn-link header-cta" data-shop-only>Shop</a>
+            <a href="/flatpanel#panel-interest" class="btn-link header-cta" data-shop-off>Get updates</a>
+            <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+                <svg class="menu-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="menu-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+                <span class="menu-toggle-label">Menu</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+</body>
+</html>

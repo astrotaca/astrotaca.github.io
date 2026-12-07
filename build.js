@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const shopEnabled = require('./scripts/shop-enabled.js');
 
 const root = __dirname;
 
@@ -47,23 +48,28 @@ function loadData(filename, exportName) {
   return value;
 }
 
+// Category names as the Gallery filter buttons show them.
+const galleryCategoryLabels = { galaxies: 'Galaxies', nebulae: 'Nebulae', widefield: 'Wide field' };
+const galleryCategoryLabel = id => galleryCategoryLabels[id] || (id ? id.charAt(0).toUpperCase() + id.slice(1) : '');
+
 function renderGalleryItems(items) {
   return items.map((item, index) => `
         <a href="${escapeHtml(item.link).replace(/\.html$/, '')}" class="gallery-item" data-category="${escapeHtml(item.categories.join(' '))}">
             <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} class="gallery-image loaded">
             <div class="gallery-info">
-                <h3>${escapeHtml(item.title)}</h3>
-                <p>${escapeHtml(item.filters)} · ${escapeHtml(item.duration)} · ${escapeHtml(item.categories[0] || '')}</p>
+                <h2>${escapeHtml(item.title)}</h2>
+                <p>${escapeHtml(item.filters)} · ${escapeHtml(item.duration)} · ${escapeHtml(galleryCategoryLabel(item.categories[0]))}</p>
             </div>
         </a>`).join('');
 }
 
-function renderGuideItems(items) {
+// level: the heading level for card titles, 2 under a page h1 (Guides) and 3 under a section h2 (Home).
+function renderGuideItems(items, level = 3) {
   return items.map(guide => `
         <a href="${escapeHtml(guide.link).replace(/\.html$/, '')}" class="guide-card" data-category="${escapeHtml(guide.category)}">
-            <img src="${escapeHtml(guide.image)}" alt="${escapeHtml(guide.title)}" loading="lazy" class="guide-image loaded">
+            <img src="${escapeHtml(guide.image)}" alt="" loading="lazy" class="guide-image loaded">
             <div class="guide-content">
-                <h3>${escapeHtml(guide.title)}</h3>
+                <h${level}>${escapeHtml(guide.title)}</h${level}>
                 <p>${escapeHtml(guide.shortDescription)}</p>
             </div>
         </a>`).join('');
@@ -131,12 +137,12 @@ function renderGalleryDetailContent(item) {
     detailHref: escapeHtml(item.detailImage),
     tableRows: `${rows}
                 <tr class="total-row">
-                    <td colspan="3"><strong>Total Integration</strong></td>
+                    <td colspan="3"><strong>Total integration</strong></td>
                     <td><strong>${escapeHtml(item.duration)}</strong></td>
                 </tr>`,
     equipmentHtml,
     aboutHtml: `
-            <h2>About the Target</h2>${descriptionHtml}`,
+            <h2>About the target</h2>${descriptionHtml}`,
   };
 }
 
@@ -147,6 +153,11 @@ function slugify(text) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+}
+
+function renderGuideFigure(figure) {
+  const caption = figure.caption ? `<figcaption>${figure.caption}</figcaption>` : '';
+  return `<figure class="guide-figure"><img src="${escapeHtml(figure.src)}" alt="${escapeHtml(figure.alt)}" loading="lazy">${caption}</figure>`;
 }
 
 function renderGuideDetailContent(guide) {
@@ -164,10 +175,17 @@ function renderGuideDetailContent(guide) {
         tocEntries.push({ id, text: block.content });
         return `<h2 id="${id}">${block.content}</h2>`;
       }
+      case 'subheading': return `<h3>${block.content}</h3>`;
       case 'paragraph': return `<p>${block.content}</p>`;
       case 'list': return `<ul>${block.items.map(item => `<li>${item}</li>`).join('')}</ul>`;
-      case 'image': return `<img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt)}" class="guide-detail-image">`;
-      default: return '';
+      case 'steps': return `<ol>${block.items.map(item => `<li>${item}</li>`).join('')}</ol>`;
+      case 'note': return `<p class="guide-note">${block.content}</p>`;
+      case 'code': return `<pre><code>${escapeHtml(block.content)}</code></pre>`;
+      case 'image': return `<img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt)}" loading="lazy" class="guide-detail-image">`;
+      case 'figure': return renderGuideFigure(block);
+      // Two images side by side (stacked on phones), e.g. before and after.
+      case 'compare': return `<div class="guide-compare">${block.images.map(renderGuideFigure).join('')}</div>`;
+      default: throw new Error(`Unknown guide block type "${block.type}" in guide ${guide.id}.`);
     }
   }).join('');
 
@@ -192,94 +210,62 @@ function writeFile(filePath, content) {
   fs.writeFileSync(filePath, normalize(content), 'utf8');
 }
 
-function extractSidebarHtml() {
-  const sidebarPath = path.join(root, 'sidebar.html');
-  const source = fs.readFileSync(sidebarPath, 'utf8');
-  const match = source.match(/<aside[\s\S]*?<\/aside>/i);
+// Reads the <header> or <footer> from site-header.html / site-footer.html and keeps only the
+// parts that match the shop switch, so no link points at a shop page that isn't live.
+function readPartial(fileName, tagName, withShop) {
+  // Comments are notes for whoever edits the partial, not page content.
+  const source = fs.readFileSync(path.join(root, fileName), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const match = source.match(new RegExp(`<${tagName}\\b[\\s\\S]*<\\/${tagName}>`, 'i'));
   if (!match) {
-    throw new Error('Unable to extract sidebar markup from sidebar.html');
+    throw new Error(`Unable to find <${tagName}> in ${fileName}`);
   }
-  return match[0];
+  const remove = withShop ? 'data-shop-off' : 'data-shop-only';
+  return match[0]
+    .replace(new RegExp(`\\s*<(\\w+)\\b[^>]*\\s${remove}\\b[^>]*>[\\s\\S]*?<\\/\\1>`, 'g'), '')
+    .replace(/\s+data-shop-(?:only|off)\b/g, '');
 }
 
-function injectSidebar(content, sidebarHtml) {
-  // The dark-mode class on <body> is unused — the theme is driven by
+// Puts the shared header before <main> and the shared footer after it (idempotent across rebuilds).
+function injectSiteChrome(content, chrome) {
+  // The dark-mode class on <body> is unused: the theme is driven by
   // :root.light-mode on <html>. Drop it so the markup isn't misleading.
   content = content.replace(/<body class="dark-mode">/i, '<body>');
-
   content = content.replace(/\s*<script[^>]*src="(?:\.\.\/)?load-sidebar\.js"[^>]*>\s*<\/script>\s*/gi, '');
 
-  const fullContainerRegex = /<div id="sidebar-container">[\s\S]*?<aside\b[\s\S]*?<\/aside>\s*<\/div>/i;
-  const placeholderContainerRegex = /<div id="sidebar-container">[\s\S]*?<\/div>/i;
-
-  if (fullContainerRegex.test(content)) {
-    content = content.replace(fullContainerRegex, `<div id="sidebar-container">${sidebarHtml}</div>`);
-  } else if (placeholderContainerRegex.test(content)) {
-    content = content.replace(placeholderContainerRegex, `<div id="sidebar-container">${sidebarHtml}</div>`);
-  } else {
-    throw new Error('Unable to locate sidebar container for injection.');
+  // Pages from before the top header had a sidebar, an overlay and a separate top bar.
+  content = content.replace(/\s*<div id="sidebar-overlay"[^>]*><\/div>/i, '');
+  content = content.replace(/<div id="sidebar-container">[\s\S]*?<\/div>(?=\s*<main\b)|<div id="sidebar-container">[\s\S]*?<\/aside>\s*<\/div>/i,
+    '<!-- site-header --><!-- /site-header -->');
+  if (content.includes('<nav class="top-nav">')) {
+    content = replaceHtmlElement(content, '<nav class="top-nav">', 'nav', '', 'old top navigation');
   }
 
-  const cleanupBetweenContainerAndMain = /(<div id="sidebar-container">[\s\S]*?<\/aside><\/div>)[\s\S]*?(?=<main\b)/i;
-  if (cleanupBetweenContainerAndMain.test(content)) {
-    content = content.replace(cleanupBetweenContainerAndMain, '$1\n');
+  const headerBlock = /<!-- site-header -->[\s\S]*?<!-- \/site-header -->/;
+  if (!headerBlock.test(content)) {
+    throw new Error('Unable to locate the <!-- site-header --> markers for the header.');
   }
+  content = content.replace(headerBlock, `<!-- site-header -->
+    <a class="skip-link" href="#main">Skip to content</a>
+    ${chrome.header}
+    <!-- /site-header -->`);
+  content = content.replace(/<main class="main-content"(?![^>]*\bid=)/, '<main class="main-content" id="main"');
+  content = content.replace(/(<main\b[^>]*>)\s*/, '$1\n\n        ');
 
-  let firstSidebarFound = false;
-  content = content.replace(/<aside id="sidebar"[\s\S]*?<\/aside>/gi, match => {
-    if (!firstSidebarFound) {
-      firstSidebarFound = true;
-      return match;
-    }
-    return '';
-  });
-
-  // Rebuild the top nav from a canonical template so every page carries the same
-  // accessible hamburger plus the light/dark theme toggle (idempotent across rebuilds).
-  const topNavHtml = `<nav class="top-nav">
-            <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle light and dark mode">
-                <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="4"></circle>
-                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-                </svg>
-                <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                </svg>
-            </button>
-        </nav>`;
-  content = replaceHtmlElement(content, '<nav class="top-nav">', 'nav', topNavHtml, 'top navigation');
-
-  return injectFooter(content);
-}
-
-// Shared footer at the end of <main> on every page (idempotent across rebuilds).
-function injectFooter(content) {
+  // The footer used to sit inside <main>; it now follows it, so it counts as the page footer.
   content = content.replace(/\s*<footer class="site-footer">[\s\S]*?<\/footer>/i, '');
-  const year = new Date().getFullYear();
-  const footerHtml = `
-        <footer class="site-footer">
-            <div class="container site-footer-inner">
-                <p>&copy; ${year} AstroTaca. All images are my own, so please ask before using them.</p>
-                <ul class="site-footer-links">
-                    <li><a href="/contact">Contact</a></li>
-                    <li><a href="https://discord.gg/Xcgum8ekWb" target="_blank" rel="noopener">Discord</a></li>
-                    <li><a href="https://www.astrobin.com/users/astrotaca/" target="_blank" rel="noopener">AstroBin</a></li>
-                    <li><a href="https://youtube.com/@astrotaca" target="_blank" rel="noopener">YouTube</a></li>
-                    <li><a href="https://github.com/astrotaca" target="_blank" rel="noopener">GitHub</a></li>
-                </ul>
-            </div>
-        </footer>
-`;
   const mainEnd = content.lastIndexOf('</main>');
   if (mainEnd === -1) {
     throw new Error('Unable to locate </main> for footer injection.');
   }
-  return content.slice(0, mainEnd).replace(/\s*$/, '\n') + footerHtml.replace(/^\n/, '') + '\n    ' + content.slice(mainEnd);
+  const afterMain = mainEnd + '</main>'.length;
+  const result = `${content.slice(0, afterMain)}\n    ${chrome.footer}\n    ${content.slice(afterMain).replace(/^\s+/, '')}`;
+
+  // Each page gets exactly one header and one footer, and nothing left over from an earlier build.
+  const count = pattern => (result.match(pattern) || []).length;
+  if (count(/<header class="site-header"/g) !== 1 || count(/<footer class="site-footer"/g) !== 1 || count(/<footer>/g) !== 0) {
+    throw new Error('A page ended up with a broken header or footer. Check site-header.html and site-footer.html.');
+  }
+  return result;
 }
 
 function injectFavicon(content) {
@@ -304,8 +290,10 @@ function injectFavicon(content) {
   }
   content = content.replace(viewportRegex, match => `${match}${block}`);
   // Keep cached styles and navigation scripts in sync with the generated markup.
-  content = content.replace(/href="((?:\.\.\/|\/)?styles\.css)(?:\?[^"]*)?"/g, 'href="$1?v=light-v3"');
-  content = content.replace(/src="((?:\.\.\/|\/)?(?:sidebar|gallery-filter)\.js)(?:\?[^"]*)?"/g, 'src="$1?v=nav-v2"');
+  content = content.replace(/href="((?:\.\.\/|\/)?styles\.css)(?:\?[^"]*)?"/g, 'href="$1?v=site-v6"');
+  // sidebar.js became site-nav.js when the sidebar became a top header.
+  content = content.replace(/src="((?:\.\.\/|\/)?)sidebar\.js/g, 'src="$1site-nav.js');
+  content = content.replace(/src="((?:\.\.\/|\/)?(?:site-nav|gallery-filter)\.js)(?:\?[^"]*)?"/g, 'src="$1?v=site-v6"');
   return injectThemeBootstrap(content);
 }
 
@@ -397,7 +385,7 @@ function replaceNthHtmlElement(source, openTagMatch, tagName, occurrence, replac
   throw new Error(`Unable to locate ${description} occurrence ${occurrence} for replacement.`);
 }
 
-function buildIndex(galleryImages, guidesData, sidebarHtml) {
+function buildIndex(galleryImages, guidesData, chrome) {
   const filePath = path.join(root, 'index.html');
   let content = normalize(fs.readFileSync(filePath, 'utf8'));
 
@@ -407,24 +395,21 @@ function buildIndex(galleryImages, guidesData, sidebarHtml) {
   if (featuredGuides.some(guide => !guide)) {
     throw new Error('A featured homepage guide is missing from the content data.');
   }
-  const galleryHtml = renderGalleryItems(galleryImages.slice(0, 4)).replace('fetchpriority="high"', 'loading="lazy"');
-  const guidesHtml = renderGuideItems(featuredGuides).replace('loading="lazy"', 'fetchpriority="high"');
+  const guidesHtml = renderGuideItems(featuredGuides);
 
-  content = replaceHtmlElement(content, '<div class="gallery-grid" id="home-gallery"', 'div', `<div class="gallery-grid" id="home-gallery">${galleryHtml}
-                </div>`, 'home gallery container');
   content = replaceHtmlElement(content, '<div class="gallery-grid" id="home-guides"', 'div', `<div class="gallery-grid" id="home-guides">${guidesHtml}
                 </div>`, 'home guides container');
 
   content = replaceOptional(content, /\s*<script src="gallery-data\.js"><\/script>\r?\n\s*<script src="guides-data\.js"><\/script>\r?\n/);
   content = replaceOptional(content, /<script>[\s\S]*?const homeGuides = document.getElementById\('home-guides'\);[\s\S]*?<\/script>\r?\n/);
-  content = injectSidebar(content, sidebarHtml);
+  content = injectSiteChrome(content, chrome);
   content = injectFavicon(content);
 
   writeFile(filePath, content);
   console.log('Updated index.html');
 }
 
-function buildGallery(galleryImages, sidebarHtml) {
+function buildGallery(galleryImages, chrome) {
   const filePath = path.join(root, 'gallery.html');
   let content = normalize(fs.readFileSync(filePath, 'utf8'));
   const galleryHtml = renderGalleryItems(galleryImages);
@@ -433,38 +418,38 @@ function buildGallery(galleryImages, sidebarHtml) {
   content = replaceHtmlElement(content, '<div class="gallery-grid"', 'div', `<div class="gallery-grid">${galleryHtml}
                 </div>`, 'gallery grid container');
   content = replaceOptional(content, /\s*<script src="gallery-data\.js"><\/script>\r?\n/);
-  content = injectSidebar(content, sidebarHtml);
+  content = injectSiteChrome(content, chrome);
   content = injectFavicon(content);
   writeFile(filePath, content);
   console.log('Updated gallery.html');
 }
 
-function buildGuides(guidesData, sidebarHtml) {
+function buildGuides(guidesData, chrome) {
   const filePath = path.join(root, 'guides.html');
   let content = normalize(fs.readFileSync(filePath, 'utf8'));
-  const guidesHtml = renderGuideItems(guidesData);
+  const guidesHtml = renderGuideItems(guidesData, 2);
 
   content = replaceHtmlElement(content, '<div id="guidesGrid" class="guides-grid"', 'div', `<div id="guidesGrid" class="guides-grid">${guidesHtml}
                 </div>`, 'guides grid container');
   content = replaceOptional(content, /\s*<script src="guides-data\.js"><\/script>\r?\n/);
-  content = injectSidebar(content, sidebarHtml);
+  content = injectSiteChrome(content, chrome);
   content = injectFavicon(content);
   writeFile(filePath, content);
   console.log('Updated guides.html');
 }
 
-function buildStaticSidebarPages(pagePaths, sidebarHtml) {
+function buildStaticPages(pagePaths, chrome) {
   pagePaths.forEach(relativePath => {
     const filePath = path.join(root, relativePath);
     let content = normalize(fs.readFileSync(filePath, 'utf8'));
-    content = injectSidebar(content, sidebarHtml);
+    content = injectSiteChrome(content, chrome);
     content = injectFavicon(content);
     writeFile(filePath, content);
     console.log(`Updated ${relativePath}`);
   });
 }
 
-function buildGalleryDetailPages(galleryImages, sidebarHtml) {
+function buildGalleryDetailPages(galleryImages, chrome) {
   galleryImages.forEach((item, index) => {
     const filePath = path.join(root, 'gallery', `${item.id}.html`);
     let content = normalize(fs.readFileSync(filePath, 'utf8'));
@@ -511,22 +496,52 @@ function buildGalleryDetailPages(galleryImages, sidebarHtml) {
 
     const detailImageClass = isPortraitImage(item.webImage || item.detailImage) ? 'detail-image portrait' : 'detail-image';
     content = replaceRegex(content, /<img src="[^"]*" alt="[^"]*" class="detail-image[^"]*">/, `<img src="${detailContent.imageSrc}" alt="${escapeHtml(item.alt)}" class="${detailImageClass}">`, 'detail image');
-    content = replaceRegex(content, /<a href="[^"]*" target="_blank"[^>]*class="btn-link">/, `<a href="${detailContent.detailHref}" target="_blank" rel="noopener" class="btn-link">`, 'detail link');
+    // The full-resolution link is a secondary (outlined) button; the page has no main action.
+    content = replaceRegex(content, /<a href="[^"]*" target="_blank"[^>]*class="btn-link[^"]*">/, `<a href="${detailContent.detailHref}" target="_blank" rel="noopener" class="btn-link btn-secondary">`, 'detail link');
 
     content = replaceOptional(content, /\s*<script src="\.\.\/gallery-data\.js"><\/script>\r?\n/);
-    content = injectSidebar(content, sidebarHtml);
+    content = injectSiteChrome(content, chrome);
     content = injectFavicon(content);
     writeFile(filePath, content);
     console.log(`Updated gallery/${item.id}.html`);
   });
 }
 
-function buildGuideDetailPages(guidesData, sidebarHtml) {
+function buildGuideDetailPages(guidesData, chrome) {
+  // A new guide only needs an entry in guides-data.js: its page starts as a copy of an
+  // existing guide page, and everything specific to the guide is replaced below.
+  const templateGuide = guidesData.find(guide => fs.existsSync(path.join(root, 'guides', `${guide.id}.html`)));
+  if (!templateGuide) {
+    throw new Error('At least one guide page must exist in guides/ to use as a template.');
+  }
+  const templatePath = path.join(root, 'guides', `${templateGuide.id}.html`);
+
   guidesData.forEach(guide => {
     const filePath = path.join(root, 'guides', `${guide.id}.html`);
-    let content = normalize(fs.readFileSync(filePath, 'utf8'));
+    const isNew = !fs.existsSync(filePath);
+    let content = normalize(fs.readFileSync(isNew ? templatePath : filePath, 'utf8'));
 
     const guideContent = renderGuideDetailContent(guide);
+
+    // Title, description, links and the "Updated" line all come from guides-data.js.
+    const updatedHtml = guide.updated
+      ? `\n                    <p class="guide-updated">Updated ${escapeHtml(formatMonth(guide.updated))}</p>`
+      : '';
+    content = replaceHtmlElement(content, '<header class="section-header', 'header', `<header class="section-header guide-header">
+                    <h1>${escapeHtml(guide.title)}</h1>${updatedHtml}
+                </header>`, 'guide header');
+    const pageTitle = escapeHtml(`${guide.title} - AstroTaca`);
+    const description = escapeHtml(guide.description || guide.shortDescription);
+    const pageUrl = `https://astrotaca.com/guides/${guide.id}`;
+    content = replaceRegex(content, /<title>[^<]*<\/title>/, `<title>${pageTitle}</title>`, 'guide title');
+    content = replaceRegex(content, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${pageTitle}">`, 'guide og:title meta');
+    content = replaceRegex(content, /<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${pageTitle}">`, 'guide twitter:title meta');
+    content = replaceRegex(content, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${description}">`, 'guide description meta');
+    content = replaceRegex(content, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${description}">`, 'guide og:description meta');
+    content = replaceRegex(content, /<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${description}">`, 'guide twitter:description meta');
+    content = replaceRegex(content, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${pageUrl}">`, 'guide canonical link');
+    content = replaceRegex(content, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${pageUrl}">`, 'guide og:url meta');
+    content = replaceRegex(content, /<meta property="og:image:alt" content="[^"]*">/, `<meta property="og:image:alt" content="${escapeHtml(guide.title)}">`, 'guide og:image:alt meta');
 
     const guideOgImage = `https://astrotaca.com/${guide.detailImage.replace(/^(?:\.\.\/)+/, '')}`;
     content = replaceRegex(content, /<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${escapeHtml(guideOgImage)}">`, 'guide og:image meta');
@@ -546,20 +561,20 @@ function buildGuideDetailPages(guidesData, sidebarHtml) {
     if (guideContent.tocHtml) {
       content = content.replace('<div class="guide-detail">', `<div class="guide-detail">
                         ${guideContent.tocHtml}`);
-      content = content.replace(/(<script src="\.\.\/sidebar\.js(?:\?[^"]*)?"><\/script>)/, '$1\n    <script src="../guide-toc.js"></script>');
+      content = content.replace(/(<script src="\.\.\/(?:sidebar|site-nav)\.js(?:\?[^"]*)?"><\/script>)/, '$1\n    <script src="../guide-toc.js"></script>');
     }
 
     content = replaceOptional(content, /\s*<script src="\.\.\/guides-data\.js"><\/script>\r?\n/);
-    content = injectSidebar(content, sidebarHtml);
+    content = injectSiteChrome(content, chrome);
     content = injectFavicon(content);
 
     writeFile(filePath, content);
-    console.log(`Updated guides/${guide.id}.html`);
+    console.log(`${isNew ? 'Created' : 'Updated'} guides/${guide.id}.html`);
   });
 }
 
 function buildSitemap(galleryImages, guidesData) {
-  const staticPaths = ['', 'gallery', 'guides', 'software', 'about', 'contact', 'flatpanel'];
+  const staticPaths = ['', 'flatpanel', 'products/flat-panels', 'products/accessories', 'support', 'guides', 'gallery', 'contact'];
   const entries = [
     ...staticPaths.map(p => ({ path: p })),
     ...galleryImages.map(item => ({ path: `gallery/${item.id}`, lastmod: item.date })),
@@ -576,18 +591,42 @@ function buildSitemap(galleryImages, guidesData) {
   console.log('Updated sitemap.xml');
 }
 
+// House style: no em dashes in anything a visitor reads. Fails the build with the file and line.
+function checkNoEmDashes() {
+  const files = [
+    ...fs.readdirSync(root).filter(file => file.endsWith('.html')),
+    ...['gallery', 'guides', 'products'].flatMap(dir => fs.readdirSync(path.join(root, dir))
+      .filter(file => file.endsWith('.html')).map(file => `${dir}/${file}`)),
+    'gallery-data.js', 'guides-data.js',
+  ];
+  const found = [];
+  for (const file of files) {
+    normalize(fs.readFileSync(path.join(root, file), 'utf8')).split('\n').forEach((line, index) => {
+      if (/—|&mdash;|&#8212;|&#x2014;/i.test(line)) found.push(`${file}:${index + 1}`);
+    });
+  }
+  if (found.length) {
+    throw new Error(`Em dash found (use a comma, colon or full stop instead): ${found.join(', ')}`);
+  }
+}
+
 function main() {
   const galleryImages = loadData('gallery-data.js', 'galleryImages');
   const guidesData = loadData('guides-data.js', 'guidesData');
-  const sidebarHtml = extractSidebarHtml();
+  const withShop = shopEnabled();
+  const chrome = {
+    header: readPartial('site-header.html', 'header', withShop),
+    footer: readPartial('site-footer.html', 'footer', withShop).replace('{{year}}', String(new Date().getFullYear())),
+  };
 
-  buildIndex(galleryImages, guidesData, sidebarHtml);
-  buildGallery(galleryImages, sidebarHtml);
-  buildGuides(guidesData, sidebarHtml);
-  buildGalleryDetailPages(galleryImages, sidebarHtml);
-  buildGuideDetailPages(guidesData, sidebarHtml);
-  buildStaticSidebarPages(['about.html', 'contact.html', 'software.html', 'flatpanel.html', 'shop.html', 'order-complete.html', 'terms.html', '404.html'], sidebarHtml);
+  buildIndex(galleryImages, guidesData, chrome);
+  buildGallery(galleryImages, chrome);
+  buildGuides(guidesData, chrome);
+  buildGalleryDetailPages(galleryImages, chrome);
+  buildGuideDetailPages(guidesData, chrome);
+  buildStaticPages(['contact.html', 'support.html', 'flatpanel.html', 'products/flat-panels.html', 'products/accessories.html', 'shop.html', 'order-complete.html', 'terms.html', '404.html'], chrome);
   buildSitemap(galleryImages, guidesData);
+  checkNoEmDashes();
 
   console.log('Static HTML generation complete.');
 }

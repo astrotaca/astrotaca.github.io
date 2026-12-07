@@ -1,5 +1,57 @@
-/* Home reuses the same guide and gallery cards as the collection pages. */
+/* Home: the flat panel first, then the latest guides, which reuse the guide cards. */
 .home-page { padding-bottom: 4rem; }
+
+.home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2.5rem;
+    padding: 1rem 0 2.5rem;
+}
+
+.home-hero h1 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+}
+
+.home-lead { font-size: 1.1rem; margin-bottom: 1.5rem; }
+
+.home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+}
+
+.home-actions .btn-link { min-height: 44px; }
+.home-availability { color: var(--gray-text); font-size: 0.85rem; margin: 1rem 0 0; }
+
+.home-hero-visual { margin: 0; min-width: 0; }
+.home-hero-visual a { display: block; border-radius: var(--border-radius); }
+.home-hero-visual img { display: block; width: 100%; height: auto; border-radius: var(--border-radius); }
+.home-hero-visual figcaption { color: var(--gray-text); font-size: 0.85rem; margin-top: 0.6rem; }
+
+/* Four short facts in a row, separated by thin lines rather than boxed as cards. */
+.home-facts {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+    padding: 1.75rem 0;
+    margin: 0 0 3rem;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.home-facts li { color: var(--gray-text); font-size: 0.92rem; line-height: 1.6; }
+
+.home-facts strong {
+    display: block;
+    color: var(--heading-color);
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+}
 
 .home-section-heading {
     display: flex;
@@ -10,7 +62,9 @@
 }
 
 .home-section-heading h1,
-.home-section-heading h2 { margin-bottom: 0; }
+.home-section-heading h2 { margin-bottom: 0; font-size: 1.75rem; }
+
+.home-page section + section { margin-top: 1rem; }
 
 .home-section-link {
     display: inline-flex;
@@ -25,28 +79,13 @@
 :root.light-mode .home-section-link { color: var(--accent-color); }
 .home-section-link:hover { color: var(--heading-color); }
 
-.home-panel {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-    align-items: center;
-    gap: 2.5rem;
-    padding: 2.5rem 0;
-    margin: 3rem 0;
-    border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
-}
-
-.home-panel h2 { font-size: 1.8rem; }
-.home-status { color: var(--gray-text); font-size: 0.85rem; margin-bottom: 0.6rem; }
-.home-status span { display: none; }
-.home-panel .btn-link { gap: 0.8rem; min-height: 44px; }
-.home-availability { color: var(--gray-text); font-size: 0.8rem; margin: 0.65rem 0 0; }
-.home-panel-visual { margin: 0; min-width: 0; }
-.home-panel-visual a { display: block; border-radius: var(--border-radius); }
-.home-panel-visual img { display: block; width: 100%; height: auto; border-radius: var(--border-radius); }
-.home-panel-visual figcaption { color: var(--gray-text); font-size: 0.78rem; margin-top: 0.6rem; }
-
 @media (max-width: 900px) {
-    .home-panel { grid-template-columns: 1fr; gap: 1.5rem; padding: 2rem 0; margin: 2.5rem 0; }
-    .home-panel-visual { max-width: 650px; }
+    .home-hero { grid-template-columns: 1fr; gap: 1.75rem; padding-top: 0; }
+    .home-hero-visual { max-width: 650px; }
+    .home-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+@media (max-width: 560px) {
+    .home-facts { grid-template-columns: 1fr; gap: 1rem; }
+}
+

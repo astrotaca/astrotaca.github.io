@@ -52,10 +52,10 @@ const galleryImages = [
             { label: 'Mount', value: 'SkyWatcher Star Adventurer 2i' }
         ],
         description: [
-            'During a week in Tenerife I spent one night photographing in Minas de San José, a volcanic area in Teide National Park at an elevation of roughly 2200 meters. The landscape there is scattered with lava formations and small shrubs shaped by past eruptions from Mount Teide and the surrounding volcanic fields. The park is well known for its dark skies and high elevation, making it a popular location for night sky photography.',
-            'In February the galactic core only rises modestly above the southern horizon from this latitude. During this session it reached roughly 20–25 degrees above the horizon before dawn, gradually revealing more of the central Milky Way and its dust lanes as it cleared the distant volcanic ridges.',
-            'While setting up that night I discovered that the intervalometer I had brought had a faulty cable, which meant running an automated sequence was not possible. Instead I used a shutter release with a hold function and triggered each exposure manually while staying beside the camera throughout the sequence.',
-            'In total I captured 49 exposures during the night. Because the foreground terrain covered a significant portion of the Milky Way in the earliest frames, I ultimately selected 32 exposures that best matched the final composition as the galaxy climbed higher in the sky.'
+            'During a week in Tenerife I spent one night at Minas de San José, a volcanic area in Teide National Park about 2,200 meters up. The ground there is lava formations and small shrubs, and the sky gets very dark.',
+            'In February the core of the Milky Way doesn\'t get very high from this latitude. Before dawn it reached about 20 to 25 degrees above the horizon, and more of the dust lanes showed up as it cleared the ridges in the distance.',
+            'While setting up I found out the intervalometer I\'d brought had a faulty cable, so I couldn\'t run an automated sequence. I used a shutter release with a hold function instead and started every exposure by hand, standing next to the camera the whole time.',
+            'I took 49 exposures that night. In the first ones the terrain still covered a lot of the Milky Way, so I kept the 32 that fit the final composition best, after it had climbed higher.'
         ]
     },
     {

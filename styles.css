@@ -9,30 +9,47 @@
     --body-bg: #2D2D2D;
     --body-color: #CCCCCC;
     --heading-color: #CCCCCC;
-    --sidebar-bg: #161616;
-    --sidebar-color: #FFFFFF;
+    --header-bg: #1C1C1C;
+    --header-border: #333333;
+    --nav-color: #B8B8B8;
+    --nav-color-hover: #FFFFFF;
     --accent-color: #0B6CD4;
     --accent-color-hover: rgba(11, 108, 212, 0.8);
+    /* Blue for link text and the current page. The brand blue is too dark to read on the dark page. */
+    --accent-text: #8BBAFF;
+    --accent-text-hover: #B9D5FF;
     --border-color: #3A3A3A;
     --card-bg: rgba(255, 255, 255, 0.05);
     --card-hover-bg: rgba(255, 255, 255, 0.08);
-    --gray-text: #999999;
+    --gray-text: #AAAAAA;
     --overlay-bg: rgba(0, 0, 0, 0.8);
     --font-family: 'Noto Sans', Helvetica, Arial, sans-serif;
     --font-family-heading: 'Roboto Slab', Helvetica, Arial, sans-serif;
     --font-weight: 400;
     --font-weight-bold: 700;
     --font-weight-heading: 900;
-    --sidebar-width: 345px;
+    --header-height: 68px;
     --content-max-width: 900px;
     --border-radius: 0.5rem;
     --transition-speed: 0.3s;
+    /* Side margin shared by the header, every page and the footer. */
+    --gutter: 4rem;
+}
+
+@media (max-width: 1249px) {
+    :root { --gutter: 2rem; }
+}
+
+@media (max-width: 768px) {
+    :root { --gutter: 1rem; }
 }
 
 html {
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.75;
     scrollbar-gutter: stable;
+    /* Links to a section (like /software#download) stop below the sticky header. */
+    scroll-padding-top: calc(var(--header-height) + 1rem);
     background: var(--body-bg);
 }
 
@@ -52,6 +69,9 @@ h1, h2, h3, h4, h5, h6 {
     color: var(--heading-color);
 }
 
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+
 h1 { font-size: 2rem; }
 h2 { font-size: 1.5rem; }
 h3 { font-size: 1.2rem; }
@@ -64,15 +84,15 @@ p {
 }
 
 a {
-    color: var(--accent-color);
+    color: var(--accent-text);
     text-decoration: none;
     transition: color var(--transition-speed);
 }
 
 a:hover {
-    color: var(--accent-color-hover);
+    color: var(--accent-text-hover);
     text-decoration: underline;
-    text-decoration-color: var(--accent-color);
+    text-decoration-color: currentColor;
     text-underline-offset: 0.35rem;
     text-decoration-thickness: 2px;
 }
@@ -104,66 +124,29 @@ a:hover {
     text-decoration: none;
 }
 
+.btn-link.btn-secondary {
+    background: transparent;
+    color: var(--heading-color);
+    /* Strong enough to see on a card as well as on the page. */
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--heading-color) 40%, transparent);
+}
+
+.btn-link.btn-secondary:hover {
+    background: var(--card-hover-bg);
+    color: var(--heading-color);
+}
+
 .container {
     width: 100%;
     max-width: 1250px;
-    padding: 0 4rem;
+    padding: 0 var(--gutter);
     box-sizing: border-box;
     margin: 0 auto;
-}
-
-.sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: var(--sidebar-width);
-    height: 100vh;
-    height: 100dvh;
-    background: linear-gradient(135deg, var(--sidebar-bg) 0%, #1d1d1d 100%);
-    color: var(--sidebar-color);
-    transform: translateX(-100%);
-    transition: transform var(--transition-speed) ease, width var(--transition-speed) ease;
-    z-index: 1000;
-    overflow-y: auto;
-}
-
-.sidebar.open {
-    transform: translateX(0);
 }
 
 html.menu-open,
 html.menu-open body {
     overflow: hidden;
-}
-
-.sidebar-controls {
-    position: sticky;
-    top: 0;
-    height: 0;
-    z-index: 3;
-    display: flex;
-    justify-content: flex-end;
-}
-
-.sidebar-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    min-width: 88px;
-    height: 44px;
-    margin: 0.75rem;
-    padding: 0 0.75rem;
-    border: 1px solid #666;
-    border-radius: 0.5rem;
-    background: var(--sidebar-bg);
-    color: white;
-    font: inherit;
-    cursor: pointer;
-}
-
-.sidebar-close:hover {
-    background: #333;
 }
 
 a:focus-visible,
@@ -174,233 +157,478 @@ textarea:focus-visible {
     outline-offset: 4px;
 }
 
-.sidebar a:focus-visible,
-.sidebar button:focus-visible {
-    outline-color: white;
+/* ===== Site header (site-header.html, added to every page by build.js) ===== */
+/* Logo on the left, the links in the middle of the page and the theme switch and one button
+   on the right, like most shops. */
+.skip-link {
+    position: absolute;
+    top: -4rem;
+    left: 1rem;
+    z-index: 2000;
+    padding: 0.6rem 1rem;
+    border-radius: var(--border-radius);
+    background: var(--accent-color);
+    color: #FFFFFF;
+    font-weight: var(--font-weight-bold);
 }
 
-/* The sidebar gradient now lives on the .sidebar element (a fixed backdrop that always
-   covers the visible area, even when a short viewport makes the sidebar scroll). */
-.sidebar-bg {
+.skip-link:focus {
+    top: 0.75rem;
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--header-border);
+}
+
+/* Three columns: the outer two share the leftover space equally, so the links sit in the
+   middle of the page whatever the logo and button widths are. */
+.site-header-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    column-gap: 1.5rem;
+    max-width: 1250px;
+    height: var(--header-height);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+}
+
+.site-logo {
+    display: block;
+    justify-self: start;
+    line-height: 0;
+}
+
+.site-logo img {
+    display: block;
+    width: auto;
+    height: 26px;
+}
+
+.site-logo .site-logo-light {
     display: none;
 }
 
-.sidebar-content {
-    position: relative;
-    z-index: 2;
-    padding: 2rem;
+.site-logo:hover {
+    text-decoration: none;
+}
+
+.site-logo:focus-visible {
+    outline-offset: 6px;
+    border-radius: 2px;
+}
+
+.site-nav {
+    align-self: stretch;
+    min-width: 0;
+}
+
+.site-nav-links {
     display: flex;
-    flex-direction: column;
-    min-height: 100%;
-    width: 100%;
-}
-
-.sidebar-content > * {
-    pointer-events: auto;
-    cursor: default;
-}
-
-.sidebar-header {
-    text-align: center;
-    margin-bottom: 1rem;
-}
-
-.brand-link {
-    position: relative;
-    top: 1.5rem;
-    display: block;
-    width: min(100%, 240px);
-    margin: 0 auto 0.5rem;
-    -webkit-user-select: none;
-    user-select: none;
-}
-
-.brand-link:focus-visible {
-    outline: 2px solid var(--accent-color);
-    outline-offset: 4px;
-    border-radius: 4px;
-}
-
-.sidebar-logo {
-    display: block;
-    width: 100%;
-    height: auto;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-user-drag: none;
-}
-
-.sidebar-logo-light {
-    display: none;
-}
-
-.site-subtitle {
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 0.9rem;
-    font-style: italic;
-}
-
-.sidebar-nav {
-    width: 100%;
-    max-width: 280px;
-    margin: 1rem auto;
-    text-align: center;
-}
-
-.sidebar-nav ul {
+    align-items: stretch;
+    height: 100%;
+    margin: 0;
+    padding: 0;
     list-style: none;
 }
 
-.sidebar-nav li {
-    margin-bottom: 0.5rem;
+.site-nav-links li {
+    display: flex;
 }
 
 .nav-link {
-    display: block;
-    padding: 0.75rem 1rem;
-    color: rgba(255, 255, 255, 0.8);
-    font-weight: var(--font-weight-bold);
-    border-radius: var(--border-radius);
-    transition: all var(--transition-speed);
-    text-decoration: none;
-    transform: translateX(0);
-}
-
-.nav-link:hover,
-.nav-link.active {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--accent-color);
-    transform: translateX(4px);
-    text-decoration: none;
-}
-
-.sidebar-resize-handle {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 5px;
-    height: 100%;
-    cursor: ew-resize;
-    z-index: 9999;
-    background: transparent;
-}
-
-.sidebar:hover .sidebar-resize-handle {
-    opacity: 1;
-}
-
-.sidebar-social {
-    margin-top: auto;
-    padding-bottom: 1rem;
-    overflow: visible;
-}
-
-.sidebar-social ul {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    list-style: none;
-
-    margin: 0;
-    padding: 0;
-
-    flex-wrap: wrap;
-}
-
-.sidebar-social li {
-    flex: 0 0 3rem;
-}
-
-.sidebar-social a {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 3rem;
-    height: 3rem;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 50%;
-    color: rgba(255, 255, 255, 0.8);
-    transition: all var(--transition-speed);
+    padding: 0 0.8rem;
+    color: var(--nav-color);
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color var(--transition-speed);
+}
+
+.nav-link:hover {
+    color: var(--nav-color-hover);
     text-decoration: none;
 }
 
-.sidebar-social a:hover {
+/* The current page gets a line along the bottom of the header, like a tab. */
+.nav-link.active {
+    color: var(--nav-color-hover);
+}
+
+.nav-link.active::after {
+    content: "";
+    position: absolute;
+    right: 0.8rem;
+    bottom: -1px;
+    left: 0.8rem;
+    height: 2px;
     background: var(--accent-color);
-    color: white;
-    transform: translateY(-2px);
 }
 
-.sidebar-overlay {
-    position: fixed;
-    top: 0;
+/* Products dropdown. The menu starts right at the bottom of the header, so the mouse never
+   crosses a gap on the way down to it. */
+.nav-dropdown {
+    position: relative;
+}
+
+.nav-dropdown-toggle {
+    gap: 0.3rem;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    font-family: inherit;
+    line-height: inherit;
+    cursor: pointer;
+}
+
+.nav-dropdown-icon {
+    width: 14px;
+    height: 14px;
+    transition: transform var(--transition-speed);
+}
+
+.nav-dropdown.open .nav-dropdown-icon {
+    transform: rotate(180deg);
+}
+
+.nav-dropdown-menu {
+    position: absolute;
+    top: 100%;
     left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5);
-    opacity: 0;
-    visibility: hidden;
-    transition: all var(--transition-speed);
-    z-index: 999;
+    display: none;
+    min-width: 240px;
+    padding: 0.5rem;
+    background: var(--header-bg);
+    border: 1px solid var(--header-border);
+    border-radius: 0 0 0.6rem 0.6rem;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
 }
 
-.sidebar-overlay.active {
-    opacity: 1;
-    visibility: visible;
+.nav-dropdown.open .nav-dropdown-menu {
+    display: block;
 }
 
-/* Mobile-first: full width by default; the sidebar margin is applied only at
-   >=1200px alongside the always-visible sidebar, so the two can never disagree
-   at the breakpoint. */
+.nav-dropdown-menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-nav-links .nav-dropdown-menu li {
+    display: block;
+}
+
+.nav-dropdown-menu a {
+    display: block;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.4rem;
+    color: var(--nav-color-hover);
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.nav-dropdown-menu a:hover {
+    background: rgba(255, 255, 255, 0.07);
+    text-decoration: none;
+}
+
+.nav-dropdown-menu a[aria-current] {
+    color: var(--accent-text);
+}
+
+/* Extra links that only show in the phone menu. */
+.site-nav-more {
+    display: none;
+}
+
+.site-header-actions {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 0.5rem;
+}
+
+.header-cta {
+    padding: 0.45rem 0.95rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.menu-toggle {
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    height: 40px;
+    padding: 0 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: transparent;
+    color: var(--heading-color);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.menu-toggle svg {
+    width: 18px;
+    height: 18px;
+}
+
+.menu-icon-close,
+.site-header.menu-open .menu-icon-open {
+    display: none;
+}
+
+.site-header.menu-open .menu-icon-close {
+    display: block;
+}
+
+@media (max-width: 1249px) {
+    .site-header-inner {
+        column-gap: 1rem;
+    }
+
+    .nav-link {
+        padding: 0 0.6rem;
+    }
+
+    .nav-link.active::after {
+        right: 0.6rem;
+        left: 0.6rem;
+    }
+}
+/* Below 1100px the links move into a menu that opens under the header. The button says
+   "Menu" in words, because an icon on its own is easy to miss. */
+@media (max-width: 1099px) {
+    .header-cta {
+        display: none;
+    }
+
+    .menu-toggle {
+        display: inline-flex;
+    }
+
+    .site-header-inner {
+        grid-template-columns: 1fr auto;
+    }
+
+    .site-logo img {
+        height: 24px;
+    }
+
+    .site-nav {
+        position: fixed;
+        top: calc(var(--header-height) + 1px);
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        padding: 0.5rem 1.25rem 2rem;
+        overflow-y: auto;
+        background: var(--header-bg);
+    }
+
+    .site-header.menu-open .site-nav {
+        display: block;
+    }
+
+    .site-nav-links {
+        flex-direction: column;
+        align-items: stretch;
+        height: auto;
+    }
+
+    .site-nav-links li {
+        display: block;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-link {
+        display: block;
+        padding: 0.95rem 0.25rem;
+        color: var(--heading-color);
+        font-size: 1.15rem;
+    }
+
+    .nav-link:hover {
+        color: var(--accent-text);
+    }
+
+    .nav-link.active {
+        color: var(--accent-text);
+    }
+
+    .nav-link.active::after {
+        display: none;
+    }
+
+    .nav-dropdown-toggle {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        text-align: left;
+    }
+
+    .nav-dropdown-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    .nav-dropdown-menu {
+        position: static;
+        min-width: 0;
+        padding: 0 0 0.75rem 1rem;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .site-nav-links .nav-dropdown-menu li {
+        border-bottom: 0;
+    }
+
+    .nav-dropdown-menu a {
+        padding: 0.6rem 0.25rem;
+        color: var(--heading-color);
+        font-size: 1.05rem;
+    }
+
+    .nav-dropdown-menu a:hover {
+        background: none;
+        color: var(--accent-text);
+    }
+
+    .site-nav-more {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+        margin-top: 1.75rem;
+    }
+
+    .site-nav-more .btn-link {
+        width: 100%;
+    }
+}
+
+/* Header, main and footer stack in the body, and main grows, so short pages keep the footer at the bottom. */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
 .main-content {
     position: relative;
-    min-height: 100vh;
+    flex: 1 0 auto;
     overflow-x: clip;
     display: flex;
     flex-direction: column;
 }
 
-/* Shared footer, added to every page by build.js. Short pages push it to the bottom of the window. */
 .main-content > .content-section {
     min-height: 0;
 }
 
+/* ===== Site footer (site-footer.html, added to every page by build.js) ===== */
+/* The footer only has what the header doesn't: the company line, the email address and the
+   community links. */
 .site-footer {
-    margin-top: auto;
+    margin-top: 2rem;
+    padding: 3rem 0 2rem;
     border-top: 1px solid var(--border-color);
-    padding: 1.5rem 0;
-    font-size: 0.9rem;
+    background: var(--header-bg);
     color: var(--gray-text);
+    font-size: 0.95rem;
 }
 
-.site-footer-inner {
+.site-footer-top {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem 1.5rem;
+    align-items: flex-start;
+    gap: 2rem 3rem;
 }
 
-.site-footer p {
-    margin: 0;
+.site-footer-brand .site-logo img {
+    height: 22px;
 }
 
-.site-footer-links {
+.site-footer-brand p {
+    max-width: 24rem;
+    margin: 0.9rem 0 0;
+}
+
+.site-footer-brand p + p {
+    margin-top: 0.35rem;
+}
+
+.site-footer-nav {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+    gap: 3rem;
+}
+
+.site-footer-nav h2 {
+    margin-bottom: 0.6rem;
+    color: var(--heading-color);
+    font-family: var(--font-family);
+    font-size: 0.95rem;
+    font-weight: var(--font-weight-bold);
+}
+
+.site-footer-nav ul {
+    display: grid;
+    gap: 0.3rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.site-footer-links a {
+.site-footer a:not(.site-logo) {
     color: var(--gray-text);
-    text-decoration: none;
 }
 
-.site-footer-links a:hover,
-.site-footer-links a:focus-visible {
-    color: var(--accent-color);
+.site-footer a:not(.site-logo):hover {
+    color: var(--accent-text);
+}
+
+.site-footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.875rem;
+}
+
+.site-footer-bottom p {
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .site-footer {
+        padding-top: 2.5rem;
+    }
+
+    .site-footer-top {
+        flex-direction: column;
+    }
 }
 
 .detail-page .content-section {
@@ -433,7 +661,6 @@ textarea:focus-visible {
     justify-content: space-between;
     align-items: flex-start;
     gap: 1rem;
-    max-width: 1080px;
 }
 
 .section-header.detail-header h1 {
@@ -516,17 +743,6 @@ textarea:focus-visible {
     pointer-events: none;
 }
 
-.top-nav {
-    position: relative;
-    height: 64px;
-    background: var(--body-bg);
-    border-bottom: 1px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    padding: 0 2rem;
-    z-index: 900;
-    width: 100%;
-}
 
 .breadcrumbs-container {
     display: flex;
@@ -550,7 +766,7 @@ textarea:focus-visible {
 }
 
 .breadcrumbs a:hover {
-    color: var(--accent-color);
+    color: var(--accent-text);
 }
 
 .breadcrumbs .breadcrumb-sep {
@@ -567,7 +783,7 @@ textarea:focus-visible {
 }
 
 .detail-meta-bar a.meta-gallery {
-    color: var(--accent-color);
+    color: var(--accent-text);
     text-decoration: none;
     font-weight: 600;
 }
@@ -589,59 +805,25 @@ textarea:focus-visible {
     flex-shrink: 0;
 }
 
-.sidebar-toggle {
-    position: relative;
-    top: 0;
-    left: 0;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 5px;
-
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-
-    z-index: 3000;
-}
-
-.sidebar-toggle span {
-    width: 22px;
-    height: 2px;
-    background: var(--heading-color);
-    border-radius: 2px;
-    transition: all var(--transition-speed);
-}
-
-.sidebar-toggle:hover span {
-    background: var(--accent-color);
-}
-
 .theme-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
-    margin-left: 0.5rem;
     padding: 0;
     background: transparent;
     border: none;
-    color: var(--heading-color);
+    border-radius: 50%;
+    color: var(--nav-color);
     cursor: pointer;
     transition: color var(--transition-speed);
 }
 
 .theme-toggle:hover {
-    color: var(--accent-color);
+    color: var(--nav-color-hover);
+    background: var(--card-hover-bg);
 }
 
 .theme-icon {
@@ -671,7 +853,7 @@ textarea:focus-visible {
 
 .content-section {
     display: none;
-    padding: 2rem 0;
+    padding: 3rem 0 2rem;
     min-height: calc(100vh - 80px);
 }
 
@@ -698,27 +880,23 @@ textarea:focus-visible {
 
 .section-header {
     text-align: left;
-    margin-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
 }
 
 .section-header h1,
 .section-header h2 {
     font-size: 2.6rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.75rem;
     color: var(--body-color);
     letter-spacing: -0.02em;
 }
 
 .section-header .lead {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     color: var(--gray-text);
-    max-width: 600px;
-    margin: 0 auto 2rem;
+    max-width: 60ch;
+    margin: 0;
     line-height: 1.6;
-}
-
-.section-header.centered h1 {
-    text-align: center;
 }
 
 
@@ -815,12 +993,11 @@ textarea:focus-visible {
     border-top: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
-    text-align: center;
-
     flex-grow: 1;
 }
 
-.gallery-info h3 {
+.gallery-info :is(h2, h3) {
+    font-size: 1.2rem;
     margin-bottom: 0.5rem;
     color: var(--body-color);
     line-height: 1.3;
@@ -842,12 +1019,6 @@ textarea:focus-visible {
     gap: 1rem;
     width: 100%;
     align-items: stretch;
-}
-
-@media (min-width: 1700px) {
-    body {
-        padding-right: calc(var(--sidebar-width) / 2);
-    }
 }
 
 @media (min-width: 1100px) {
@@ -922,11 +1093,11 @@ textarea:focus-visible {
     border-top: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
-    text-align: center;
     flex-grow: 1;
 }
 
-.guide-content h3 {
+.guide-content :is(h2, h3) {
+    font-size: 1.2rem;
     color: var(--body-color);
     margin-bottom: 0.5rem;
     line-height: 1.3;
@@ -938,9 +1109,9 @@ textarea:focus-visible {
     color: var(--gray-text);
 }
 
-.guide-card:hover h3,
+.guide-card:hover :is(h2, h3),
 .guide-card:hover p,
-.gallery-item:hover h3,
+.gallery-item:hover :is(h2, h3),
 .gallery-item:hover p {
     text-decoration: none;
 }
@@ -949,176 +1120,363 @@ textarea:focus-visible {
     transition: opacity 0.3s ease, transform 0.4s ease;
 }
 
-.software-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
+/* Long text stops at about 75 characters a line, which is easier to read than the full
+   column width (support pages ran to over 100). */
+.support-content p,
+.guide-detail-content p,
+.guide-detail-content li {
+    max-width: 65ch;
 }
 
-.software-card {
-    background: var(--card-bg);
-    padding: 2rem;
-    border-radius: var(--border-radius);
-    border: 1px solid var(--border-color);
-    transition: all var(--transition-speed);
-    text-align: center;
+/* Links inside sentences are underlined, so they don't rely on colour alone.
+   Links with a class (buttons, cards, the header and footer) keep their own style. */
+main :is(p, li, dd, td, figcaption) a:not([class]) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
 }
 
-.software-card:hover {
-    background: var(--card-hover-bg);
-    transform: translateY(-5px);
-    border-color: var(--accent-color);
-}
-
-.software-card h3 {
-    color: var(--accent-color);
-    margin-bottom: 1rem;
-}
-
-.software-card p {
-    color: var(--gray-text);
-    margin-bottom: 1.5rem;
-}
-
-.software-downloads {
-    max-width: 640px;
-    margin: 2.5rem auto 0;
-    text-align: center;
-}
-
-.software-downloads p {
-    color: var(--gray-text);
-    margin-bottom: 1.25rem;
-}
-
-.about-content {
+/* Software and documentation: setup steps and help, under the product panel. */
+.support-content {
     max-width: 800px;
-    margin: 0 auto;
 }
 
-.flatpanel-page .about-content {
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    padding: 2rem;
-    max-width: 960px;
-    margin: 0 auto;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.05);
+.support-section + .support-section {
+    margin-top: 3rem;
 }
 
-.flatpanel-page .about-text {
-    max-width: 860px;
-    margin: 0 auto;
-}
-
-.flatpanel-page .about-text h2 {
-    color: var(--accent-color);
-    margin-top: 1.25rem;
+.support-section h2 {
+    font-size: 1.5rem;
     margin-bottom: 0.75rem;
 }
 
-.flatpanel-page .about-text ul {
-    padding-left: 1.25rem;
-    margin-bottom: 1.5rem;
-}
-
-.flatpanel-page .about-text li {
-    border: none;
-    padding: 0.75rem 0;
-    color: var(--body-color);
-}
-
-.flatpanel-page hr {
-    border: none;
-    border-top: 1px solid var(--border-color);
+.support-steps {
+    list-style: none;
+    counter-reset: support-step;
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
     margin: 1.5rem 0;
 }
 
-.flatpanel-page .btn-link {
-    display: block;
-    margin: 1.5rem auto 0;
-    width: fit-content;
+.support-steps li {
+    counter-increment: support-step;
+    position: relative;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 1.1rem 1.25rem 1.1rem 3.9rem;
 }
 
-.flatpanel-page .cta-or {
-    text-align: center;
-    margin-bottom: 0;
+.support-steps li::before {
+    content: counter(support-step);
+    position: absolute;
+    left: 1.25rem;
+    top: 1.15rem;
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background: var(--accent-color);
+    color: #FFFFFF;
+    font-weight: var(--font-weight-bold);
+    font-size: 0.9rem;
+    line-height: 1;
 }
 
-.flatpanel-page .contact-feedback {
-    text-align: center;
+.support-steps h3 {
+    font-size: 1.05rem;
+    margin: 0 0 0.25rem;
 }
 
-.about-text p {
-    font-size: 1.1rem;
-    line-height: 1.8;
+.support-steps p {
+    margin: 0;
+    color: var(--gray-text);
+}
+
+/* Software and documentation: one panel per product, listing its software, manuals and
+   firmware (like a shop's downloads page), with what it works with beside it. */
+
+.download-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 2.5rem;
+    align-items: start;
+    margin-bottom: 4rem;
+    padding: 2rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+}
+
+.download-main h2 {
+    font-size: 1.5rem;
+    margin: 0 0 0.75rem;
+}
+
+.download-main p {
+    max-width: 60ch;
     margin-bottom: 1.5rem;
-    color: var(--body-color);
-}
-
-.about-text figure {
-    margin-top: 2rem;
-}
-
-.box-subtitle {
     color: var(--gray-text);
-    margin: 0 0 1rem;
-    font-weight: 600;
 }
 
-.about-text figure figcaption {
-    font-size: 0.95rem;
-    color: var(--gray-text);
-    margin-top: 0.75rem;
-    text-align: center;
-    line-height: 1.6;
-}
-
-.about-text h3 {
-    color: var(--accent-color);
-    margin-top: 2rem;
-    margin-bottom: 1rem;
-}
-
-.about-text ul {
+.download-list {
+    margin: 0 0 1.5rem;
+    padding: 0;
     list-style: none;
-    padding-left: 0;
 }
 
-.about-text li {
-    padding: 0.5rem 0;
+.download-list li {
+    padding: 0.85rem 0;
     border-bottom: 1px solid var(--border-color);
     color: var(--gray-text);
 }
 
-.about-text li:last-child {
+.download-list li:first-child {
+    padding-top: 0;
+}
+
+.download-name {
+    color: var(--heading-color);
+    font-weight: 700;
+}
+
+a.download-name {
+    color: var(--accent-text);
+}
+
+a.download-name:hover {
+    text-decoration: underline;
+}
+
+.download-note {
+    display: block;
+    max-width: 60ch;
+    margin-top: 0.15rem;
+    font-size: 0.95rem;
+}
+
+.download-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.download-actions .btn-link {
+    gap: 0.45rem;
+    margin: 0;
+}
+
+.download-facts {
+    margin: 0;
+}
+
+.download-facts > div {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.download-facts > div:first-child {
+    padding-top: 0;
+}
+
+.download-facts > div:last-child {
+    padding-bottom: 0;
     border-bottom: none;
 }
 
-.contact-content {
-    text-align: center;
-    max-width: 600px;
-    margin: 0 auto;
+.download-facts dt {
+    margin-bottom: 0.15rem;
+    color: var(--heading-color);
+    font-size: 0.85rem;
+    font-weight: 700;
 }
 
-.contact-content p {
-    font-size: 1.1rem;
+.download-facts dd {
+    margin: 0;
     color: var(--gray-text);
-    margin-bottom: 2rem;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 900px) {
+    .download-panel {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+    }
+}
+
+/* Products pages: listings as cards in a grid, like a shop category. When the panel goes on
+   sale, each telescope's listing becomes a card of its own. */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background var(--transition-speed), border-color var(--transition-speed);
+}
+
+.product-card:hover {
+    background: var(--card-hover-bg);
+    border-color: color-mix(in srgb, var(--accent-color) 60%, var(--border-color));
+    color: inherit;
+    text-decoration: none;
+}
+
+.product-card > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.product-card-body {
+    padding: 1.1rem 1.25rem 1.25rem;
+}
+
+.product-card h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.2rem;
+}
+
+.product-card p {
+    margin: 0;
+    color: var(--gray-text);
+    font-size: 0.95rem;
+}
+
+/* Amber dot: shown, but not for sale yet. */
+.product-card .product-card-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+    color: var(--body-color);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.product-card-status > span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #E5A50A;
+}
+
+.support-list {
+    padding-left: 1.25rem;
+}
+
+.support-list li {
+    margin-bottom: 0.6rem;
+}
+
+/* Contact: the form with a narrower card beside it, stacked on small screens. */
+.contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 4rem;
+    align-items: start;
+}
+
+.contact-layout .contact-form {
+    padding: 1.75rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    gap: 1rem;
+}
+
+.contact-layout .contact-form button {
+    justify-self: stretch;
+    width: 100%;
+}
+
+.side-card {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+    padding: 1.75rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+}
+
+.side-card h2 {
+    font-size: 1.2rem;
+    margin: 0 0 0.75rem;
+}
+
+.side-card p {
+    color: var(--gray-text);
+}
+
+.side-card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.side-card li {
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--gray-text);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.side-card li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.side-card li strong {
+    color: var(--body-color);
+}
+
+@media (max-width: 900px) {
+    .contact-layout {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+    }
+
+    .side-card {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .contact-layout .contact-form,
+    .side-card {
+        padding: 1.25rem;
+    }
 }
 
 .contact-links {
-    display: flex;
-    justify-content: center;
-    gap: 2rem;
-    flex-wrap: wrap;
+    display: grid;
+    gap: 0.75rem;
+}
+
+/* The GitHub and Discord icons come at different sizes; show them the same. */
+.contact-link svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
 }
 
 .contact-form {
     display: grid;
     gap: 1.5rem;
-    max-width: 700px;
-    margin: 0 auto 2rem;
 }
 
 .contact-form label {
@@ -1146,27 +1504,33 @@ textarea:focus-visible {
 
 .contact-form button {
     width: fit-content;
-    justify-self: center;
 }
 
 .contact-note {
     display: block;
-    margin-top: 0.5rem;
     color: var(--gray-text);
-    font-size: 0.95rem;
+    font-size: 0.85rem;
+    font-weight: 400;
 }
 
 .contact-feedback {
-    color: var(--accent-color);
-    margin-top: 0.5rem;
+    color: var(--accent-text);
+    margin: 0;
     font-weight: 600;
+}
+
+/* The message line stays in the page so screen readers announce it, but while it is
+   empty it cancels the form's 1rem gap so the card has no extra space at the bottom. */
+.contact-feedback:empty {
+    margin-top: -1rem;
 }
 
 .contact-link {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 1rem 1.5rem;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
     background: var(--card-bg);
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius);
@@ -1176,37 +1540,10 @@ textarea:focus-visible {
 }
 
 .contact-link:hover {
-    background: var(--accent-color);
-    color: white;
+    background: var(--card-hover-bg);
+    color: var(--heading-color);
     border-color: var(--accent-color);
     text-decoration: none;
-    transform: translateY(-2px);
-}
-
-@media (min-width: 1200px) {
-    .sidebar {
-        transform: translateX(0);
-        position: fixed;
-    }
-
-    .sidebar-overlay {
-        display: none;
-    }
-
-    .main-content {
-        margin-left: var(--sidebar-width);
-        width: calc(100% - var(--sidebar-width));
-    }
-
-    /* The sidebar is always visible here, so the hamburger has no job. */
-    .sidebar-toggle,
-    .sidebar-controls {
-        display: none;
-    }
-
-    .theme-toggle {
-        margin-left: 0;
-    }
 }
 
 
@@ -1219,10 +1556,6 @@ textarea:focus-visible {
 }
 
 @media (max-width: 768px) {
-    body {
-        padding-right: 0;
-    }
-
     .gallery-grid,
     .guides-list,
     .guides-grid {
@@ -1236,68 +1569,28 @@ textarea:focus-visible {
         margin-right: 0;
     }
 
-    .software-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .main-content {
-        margin-left: 0;
-        max-width: 100%;
-    }
-
-    html {
-        font-size: 14px;
-    }
-
-    .container {
-        padding: 0 1rem;
-    }
-
     .section-header h1,
     .section-header h2 {
-        font-size: 2.5rem;
-    }
-
-    .contact-links {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .contact-link {
-        width: 100%;
-        max-width: 300px;
-        justify-content: center;
+        font-size: 2rem;
     }
 }
 
 @media (max-width: 480px) {
-    .top-nav {
-        padding: 1rem;
+    .download-panel {
+        padding: 1.25rem;
+        margin-bottom: 3rem;
     }
-    
-    .sidebar-content {
-        padding: 1.5rem;
+
+    .support-steps li {
+        padding-left: 3.5rem;
     }
-    
-    .software-card {
-        padding: 1.5rem;
+
+    .support-steps li::before {
+        left: 1rem;
     }
     
     .guide-content {
         padding: 1rem;
-    }
-}
-
-.content-section {
-    animation: fadeIn 0.5s ease-in-out;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
     }
 }
 
@@ -1329,12 +1622,11 @@ textarea:focus-visible {
 }
 
 .image-detail {
-    max-width: 1080px;
+    width: 100%;
 }
 
 .detail-actions {
-    text-align: center;
-    margin: 2rem 0 2.5rem 0;
+    margin: -0.5rem 0 2.5rem;
 }
 
 /* Portrait images: cap to the viewport and center, instead of filling the
@@ -1364,7 +1656,7 @@ textarea:focus-visible {
 /* Sized like an h3 so promoting the headings to h2 (correct outline under the
    page h1) didn't change how the cards look. */
 .info-section h2 {
-    color: var(--accent-color);
+    color: var(--heading-color);
     margin-bottom: 1.5rem;
     font-size: 1.2rem;
 }
@@ -1383,7 +1675,7 @@ textarea:focus-visible {
 }
 
 .acquisition-table th {
-    color: var(--accent-color);
+    color: var(--heading-color);
     font-weight: var(--font-weight-bold);
     font-size: 0.9rem;
 }
@@ -1430,7 +1722,6 @@ textarea:focus-visible {
 }
 
 .back-button {
-    text-align: center;
     margin-top: 2rem;
 }
 
@@ -1443,7 +1734,7 @@ textarea:focus-visible {
 }
 
 .guide-detail-image-container {
-    margin-bottom: 3rem;
+    margin-bottom: 1.5rem;
 }
 
 .guide-detail-image {
@@ -1462,7 +1753,7 @@ textarea:focus-visible {
 }
 
 .guide-detail-content h2 {
-    color: var(--accent-color);
+    color: var(--heading-color);
     margin-top: 2.5rem;
     margin-bottom: 1.25rem;
     font-size: 1.6rem;
@@ -1486,7 +1777,7 @@ textarea:focus-visible {
     line-height: 1.7;
 }
 
-.guide-card:hover h3,
+.guide-card:hover :is(h2, h3),
 .guide-card:hover p {
     text-decoration: none;
 }
@@ -1523,7 +1814,7 @@ textarea:focus-visible {
     border-radius: 4px;
     font-family: monospace;
     font-size: 0.95em;
-    color: var(--accent-color);
+    color: var(--accent-text);
 }
 
 .guide-detail-image {
@@ -1553,6 +1844,63 @@ textarea:focus-visible {
     font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
 }
 
+/* Guide header: title with the "Updated" month under it. */
+.section-header.guide-header h1 {
+    margin-bottom: 0.35rem;
+}
+
+.guide-updated {
+    margin: 0 0 1rem;
+    color: var(--gray-text);
+}
+
+.guide-detail-content h3 {
+    font-size: 1.2rem;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+}
+
+/* A short tip or warning inside a guide. */
+.guide-note {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--accent-color);
+    border-radius: var(--border-radius);
+    padding: 1rem 1.25rem;
+}
+
+.guide-figure {
+    margin: 0.5rem 0 2rem;
+}
+
+.guide-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+}
+
+.guide-figure figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--gray-text);
+}
+
+.guide-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+@media (max-width: 600px) {
+    .guide-compare {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
 .sequence-structure {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--border-color);
@@ -1562,7 +1910,7 @@ textarea:focus-visible {
 }
 
 .sequence-structure h4 {
-    color: var(--accent-color);
+    color: var(--heading-color);
     margin-bottom: 1rem;
     font-size: 1rem;
     font-family: var(--font-family);
@@ -1638,7 +1986,7 @@ textarea:focus-visible {
 }
 
 .guide-toc-link.active {
-    color: var(--accent-color);
+    color: var(--accent-text);
 }
 
 .guide-toc-indicator {
@@ -1672,8 +2020,8 @@ textarea:focus-visible {
     max-width: 750px;
 }
 
-/* Both the sidebar and the TOC are gone (narrow screens): center the guide on screen. */
-@media (max-width: 1199px) {
+/* No room for the TOC (narrow screens): center the guide on screen. */
+@media (max-width: 1279px) {
     .container:has(.guide-detail) .guide-detail {
         margin-left: auto;
         margin-right: auto;
@@ -1686,23 +2034,17 @@ textarea:focus-visible {
     }
 }
 
-@media (min-width: 1750px) {
-    /* Wide screens (sidebar + TOC visible): content sits left-aligned at the Guides-page
-       position, nudged right a touch so it isn't left-heavy against the sidebar; the header
-       shares the content's left edge; the TOC floats in the right gutter. */
-    .container:has(.guide-detail) .section-header,
-    .container:has(.guide-detail) .guide-detail {
-        margin-left: 7rem;
-    }
-
+@media (min-width: 1280px) {
+    /* The guide starts at the page's left edge like every other page, and the TOC sits in
+       the space on the right, lined up with the right edge of the header. */
     .guide-toc {
         display: block;
         position: fixed;
-        top: 50%;
-        right: calc(var(--sidebar-width) / 2 + 1rem);
+        top: calc(50% + var(--header-height) / 2);
+        right: max(2rem, calc((100vw - 1250px) / 2 + 4rem));
         transform: translateY(-50%);
-        width: 16rem;
-        max-height: calc(100vh - 4rem);
+        width: 15rem;
+        max-height: calc(100vh - var(--header-height) - 4rem);
         overflow-y: auto;
         z-index: 10;
     }
@@ -1726,10 +2068,11 @@ html {
     --body-bg: #F5F7FA;
     --body-color: #303C4B;
     --heading-color: #1C2530;
-    --sidebar-bg: #FFFFFF;
-    --sidebar-color: #303C4B;
+    --header-bg: #FFFFFF;
     --accent-color: #0963BE;
     --accent-color-hover: #074C92;
+    --accent-text: #0963BE;
+    --accent-text-hover: #074C92;
     --border-color: #D8E0E9;
     --card-bg: #FFFFFF;
     --card-hover-bg: #EDF3F9;
@@ -1737,53 +2080,32 @@ html {
     --light-surface-shadow: 0 3px 14px rgba(28, 48, 73, 0.05);
 }
 
-:root.light-mode .sidebar {
-    background: var(--sidebar-bg);
-    border-right: 1px solid var(--border-color);
-    box-shadow: 3px 0 18px rgba(28, 48, 73, 0.035);
+:root.light-mode .site-header {
+    box-shadow: 0 1px 10px rgba(28, 48, 73, 0.04);
 }
 
-:root.light-mode .sidebar-logo-dark { display: none; }
-:root.light-mode .sidebar-logo-light { display: block; }
+:root.light-mode .site-logo .site-logo-dark { display: none; }
+:root.light-mode .site-logo .site-logo-light { display: block; }
 
-:root.light-mode .site-subtitle { color: var(--gray-text); }
-
-:root.light-mode .nav-link {
-    color: var(--sidebar-color);
-    transform: none;
+:root.light-mode {
+    --header-border: #D8E0E9;
+    --nav-color: #4A5868;
+    --nav-color-hover: #1C2530;
 }
 
-:root.light-mode .nav-link:hover {
-    color: var(--accent-color);
-    background: #F0F5FB;
-}
-
-:root.light-mode .nav-link.active {
-    color: #074C92;
-    background: #E7F0FC;
-    box-shadow: inset 3px 0 var(--accent-color);
-}
-
-:root.light-mode .sidebar-social a {
-    color: #46576C;
-    background: #F0F3F7;
-    border: 1px solid var(--border-color);
-}
-
-:root.light-mode .sidebar-social a:hover {
-    color: white;
-    background: var(--accent-color);
-    border-color: var(--accent-color);
-}
-
-:root.light-mode .sidebar-close {
-    color: var(--sidebar-color);
-    background: white;
+:root.light-mode .menu-toggle {
     border-color: #8492A6;
-    box-shadow: var(--light-surface-shadow);
 }
 
-:root.light-mode .sidebar-close:hover { background: var(--card-hover-bg); }
+:root.light-mode .nav-dropdown-menu {
+    box-shadow: 0 14px 28px rgba(28, 48, 73, 0.12);
+}
+
+@media (min-width: 1100px) {
+    :root.light-mode .nav-dropdown-menu a:hover {
+        background: #EDF3F9;
+    }
+}
 
 :root.light-mode a:focus-visible,
 :root.light-mode button:focus-visible,
@@ -1794,7 +2116,11 @@ html {
 
 :root.light-mode .gallery-item,
 :root.light-mode .guide-card,
-:root.light-mode .software-card,
+:root.light-mode .download-panel,
+:root.light-mode .product-card,
+:root.light-mode .side-card,
+:root.light-mode .contact-layout .contact-form,
+:root.light-mode .support-steps li,
 :root.light-mode .contact-link,
 :root.light-mode .fp-resource-card,
 :root.light-mode .fp-interest .contact-form {
@@ -1825,7 +2151,7 @@ html {
 }
 
 :root.light-mode .tag:hover {
-    color: var(--accent-color);
+    color: var(--accent-text);
     background: #E7F0FC;
     border-color: var(--accent-color);
 }
@@ -1842,6 +2168,15 @@ html {
 
 :root.light-mode .btn-link:hover {
     color: #FFFFFF;
+}
+
+/* Secondary buttons are outlined, not filled, so they keep their outline and dark text. */
+:root.light-mode .btn-link.btn-secondary {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--heading-color) 40%, transparent);
+}
+
+:root.light-mode .btn-link.btn-secondary:hover {
+    color: var(--heading-color);
 }
 
 /* A few elements hardcode faint white-on-dark fills that disappear on a light

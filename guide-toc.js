@@ -6,7 +6,7 @@
 (function () {
     function init() {
         var toc = document.querySelector('.guide-toc');
-        var content = document.querySelector('.guide-detail-content');
+        var content = document.querySelector('.guide-detail-content, .support-content');
         if (!toc || !content) return;
 
         var list = toc.querySelector('ul');
@@ -66,16 +66,37 @@
             setActive(current);
         }
 
+        // On wide screens the contents box is fixed in the middle of the window, so the
+        // footer would scroll up underneath it. Once the footer reaches the box, move the
+        // box up with it, keeping a gap, the way a sticky sidebar stops at the end of the
+        // article. `translate` is separate from the CSS transform that centres the box.
+        var footer = document.querySelector('.site-footer');
+        var footerGap = 32;
+        var shift = 0;
+        function keepAboveFooter() {
+            var next = 0;
+            if (footer && window.getComputedStyle(toc).position === 'fixed') {
+                var naturalBottom = toc.getBoundingClientRect().bottom - shift;
+                next = Math.min(0, footer.getBoundingClientRect().top - footerGap - naturalBottom);
+            }
+            if (next !== shift) {
+                shift = next;
+                toc.style.translate = shift ? '0 ' + shift + 'px' : '';
+            }
+        }
+
         var ticking = false;
         function onScroll() {
             if (ticking) return;
             ticking = true;
             window.requestAnimationFrame(function () {
                 ticking = false;
+                keepAboveFooter();
                 computeActive();
             });
         }
 
+        keepAboveFooter();
         computeActive();
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll, { passive: true });

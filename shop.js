@@ -319,8 +319,9 @@
     }
 
     function addCartButton() {
-        var nav = document.querySelector('.top-nav');
-        if (!nav || cartButton) return;
+        // The cart sits in the header next to the menu button, so it's in the same place on every page.
+        var actions = document.querySelector('.site-header-actions');
+        if (!actions || cartButton) return;
         cartButton = el('button', 'shop-cart-button');
         cartButton.type = 'button';
         cartButton.appendChild(icon('bag'));
@@ -330,7 +331,7 @@
         cartButton.setAttribute('aria-haspopup', 'dialog');
         cartButton.setAttribute('aria-controls', 'shop-cart');
         cartButton.addEventListener('click', openCart);
-        nav.appendChild(cartButton);
+        actions.insertBefore(cartButton, document.getElementById('menu-toggle'));
     }
 
     overlay.addEventListener('click', closeCart);

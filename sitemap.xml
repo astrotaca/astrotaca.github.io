@@ -4,22 +4,25 @@
     <loc>https://astrotaca.com/</loc>
   </url>
   <url>
-    <loc>https://astrotaca.com/gallery</loc>
+    <loc>https://astrotaca.com/flatpanel</loc>
+  </url>
+  <url>
+    <loc>https://astrotaca.com/products/flat-panels</loc>
+  </url>
+  <url>
+    <loc>https://astrotaca.com/products/accessories</loc>
+  </url>
+  <url>
+    <loc>https://astrotaca.com/support</loc>
   </url>
   <url>
     <loc>https://astrotaca.com/guides</loc>
   </url>
   <url>
-    <loc>https://astrotaca.com/software</loc>
-  </url>
-  <url>
-    <loc>https://astrotaca.com/about</loc>
+    <loc>https://astrotaca.com/gallery</loc>
   </url>
   <url>
     <loc>https://astrotaca.com/contact</loc>
-  </url>
-  <url>
-    <loc>https://astrotaca.com/flatpanel</loc>
   </url>
   <url>
     <loc>https://astrotaca.com/gallery/m31-lrgbha</loc>
@@ -50,12 +53,15 @@
     <lastmod>2024-02-26</lastmod>
   </url>
   <url>
+    <loc>https://astrotaca.com/guides/flat-frames</loc>
+  </url>
+  <url>
     <loc>https://astrotaca.com/guides/sleep-while-using-telescope-nina</loc>
   </url>
   <url>
-    <loc>https://astrotaca.com/guides/custom-ascom-driver-nina</loc>
+    <loc>https://astrotaca.com/guides/stacked-images-look-like</loc>
   </url>
   <url>
-    <loc>https://astrotaca.com/guides/stacked-images-look-like</loc>
+    <loc>https://astrotaca.com/guides/custom-ascom-driver-nina</loc>
   </url>
 </urlset>

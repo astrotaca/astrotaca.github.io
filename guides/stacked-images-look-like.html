@@ -17,18 +17,18 @@
     <link rel="mask-icon" href="/brand/v1/safari-pinned-tab.svg" color="#111318">
     <meta name="theme-color" content="#111318">
     <!-- /favicons -->
-    <meta name="description" content="Understand how stacked astrophotography images should look before processing, and why they appear flat or dim.">
+    <meta name="description" content="Why a fresh stack looks dark, flat and sometimes green, how to look at it properly, and what to check before you start processing.">
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
     <link rel="canonical" href="https://astrotaca.com/guides/stacked-images-look-like">
     <meta property="og:title" content="What Should Stacked Images Look Like? - AstroTaca">
-    <meta property="og:description" content="Understand how stacked astrophotography images should look before processing, and why they appear flat or dim.">
+    <meta property="og:description" content="Why a fresh stack looks dark, flat and sometimes green, how to look at it properly, and what to check before you start processing.">
     <meta property="og:url" content="https://astrotaca.com/guides/stacked-images-look-like">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://astrotaca.com/guides/stacked-images-look-like.jpg">
-    <meta property="og:image:alt" content="AstroTaca astrophotography preview image">
+    <meta property="og:image:alt" content="What Should Stacked Images Look Like?">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="What Should Stacked Images Look Like? - AstroTaca">
-    <meta name="twitter:description" content="Understand how stacked astrophotography images should look before processing, and why they appear flat or dim.">
+    <meta name="twitter:description" content="Why a fresh stack looks dark, flat and sometimes green, how to look at it properly, and what to check before you start processing.">
     <meta name="twitter:image" content="https://astrotaca.com/guides/stacked-images-look-like.jpg">
 
     <title>What Should Stacked Images Look Like? - AstroTaca</title>
@@ -40,93 +40,48 @@
         href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700;900&family=Noto+Sans:wght@400;700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="../styles.css?v=light-v3">
+    <link rel="stylesheet" href="../styles.css?v=site-v6">
 </head>
 
 <body>
+    <!-- site-header -->
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" id="site-header">
+    <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="AstroTaca home">
+            <img src="/brand/v1/astrotaca-horizontal-white.svg" alt="" class="site-logo-dark" width="947" height="130">
+            <img src="/brand/v1/astrotaca-horizontal-charcoal.svg" alt="" class="site-logo-light" width="947" height="130">
+        </a>
 
-
-    <div id="sidebar-overlay" class="sidebar-overlay"></div>
-    <div id="sidebar-container"><aside id="sidebar" class="sidebar">
-    <div class="sidebar-controls">
-        <button id="sidebar-close" class="sidebar-close" type="button" aria-label="Close menu">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
-            Close
-        </button>
-    </div>
-    <div class="sidebar-resize-handle"></div>
-    <div class="sidebar-bg"></div>
-
-    <div class="sidebar-content">
-
-        <div class="sidebar-header">
-            <a href="/" class="brand-link" aria-label="AstroTaca home" draggable="false">
-                <img src="/brand/v1/astrotaca-stacked-white.svg" alt="AstroTaca" class="sidebar-logo sidebar-logo-dark" width="1200" height="900" draggable="false">
-                <img src="/brand/v1/astrotaca-stacked-charcoal.svg" alt="AstroTaca" class="sidebar-logo sidebar-logo-light" width="1200" height="900" draggable="false">
-            </a>
-        </div>
-
-        <nav class="sidebar-nav" aria-label="Main navigation">
-            <ul>
+        <nav id="site-nav" class="site-nav" aria-label="Main">
+            <ul class="site-nav-links">
                 <li><a href="/" class="nav-link">Home</a></li>
-                <li><a href="/gallery" class="nav-link">Gallery</a></li>
-                <li><a href="/guides" class="nav-link">Guides</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-controls="nav-products-menu" data-match="/products /shop">
+                        Products
+                        <svg class="nav-dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div class="nav-dropdown-menu" id="nav-products-menu">
+                        <ul>
+                            <li><a href="/products/flat-panels">Motorized Flat Panels</a></li>
+                            <li><a href="/products/accessories">Accessories</a></li>
+                        </ul>
+                    </div>
+                </li>
                 <li><a href="/flatpanel" class="nav-link">Flat Panel</a></li>
-                <li><a href="/software" class="nav-link">Software</a></li>
-                <li><a href="/about" class="nav-link">About</a></li>
+                <li><a href="/support" class="nav-link">Support &amp; Docs</a></li>
+                <li><a href="/guides" class="nav-link">Guides</a></li>
+                <li><a href="/gallery" class="nav-link">Gallery</a></li>
                 <li><a href="/contact" class="nav-link">Contact</a></li>
             </ul>
+            <div class="site-nav-more">
+                <a href="/flatpanel#panel-interest" class="btn-link">Get availability updates</a>
+                <a href="/support#download" class="site-nav-download">Software downloads and manuals</a>
+            </div>
         </nav>
 
-        <div class="sidebar-social">
-            <ul>
-
-                <li>
-                    <a href="https://github.com/astrotaca" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                        </svg>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="https://youtube.com/@astrotaca" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                        </svg>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="https://www.astrobin.com/users/astrotaca/" target="_blank" rel="noopener" title="AstroBin" aria-label="AstroBin">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M12 2L13.09 8.26L20 9L13.09 9.74L12 16L10.91 9.74L4 9L10.91 8.26L12 2Z"/>
-                        </svg>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="https://www.paypal.com/paypalme/astrotaca" target="_blank" rel="noopener" title="PayPal" aria-label="PayPal">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M9 2h5.5c2.48 0 4.5 2.02 4.5 4.5S16.98 11 14.5 11H10v9H7V2zm3 2H9v7h4.5c1.38 0 2.5-1.12 2.5-2.5S14.88 6 13.5 6H12V4z"/>
-                        </svg>
-                    </a>
-                </li>
-
-            </ul>
-        </div>
-
-    </div>
-</aside></div>
-<main class="main-content">
-
-        <nav class="top-nav">
-            <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle light and dark mode">
+        <div class="site-header-actions">
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Light or dark mode">
                 <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4"></circle>
                     <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
@@ -135,24 +90,37 @@
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
             </button>
-        </nav>
+            <a href="/flatpanel#panel-interest" class="btn-link header-cta">Get updates</a>
+            <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+                <svg class="menu-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="menu-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+                <span class="menu-toggle-label">Menu</span>
+            </button>
+        </div>
+    </div>
+</header>
+    <!-- /site-header -->
+<main class="main-content" id="main">
 
         <section class="content-section active">
 
             <div class="container">
 
-                <header class="section-header">
+                <header class="section-header guide-header">
                     <h1>What Should Stacked Images Look Like?</h1>
+                    <p class="guide-updated">Updated November 2026</p>
                 </header>
 
                 <div class="guide-detail">
                         <aside class="guide-toc" aria-label="Table of contents">
                             <p class="guide-toc-title">On this page</p>
                             <ul>
-                                <li><a class="guide-toc-link" href="#linear-vs-stretched-images">Linear vs. Stretched Images</a></li>
-                                <li><a class="guide-toc-link" href="#why-it-looks-green">Why It Looks Green</a></li>
-                                <li><a class="guide-toc-link" href="#what-to-check-in-the-stack">What to Check in the Stack</a></li>
-                                <li><a class="guide-toc-link" href="#when-to-stretch">When to Stretch</a></li>
+                                <li><a class="guide-toc-link" href="#linear-data">Linear data</a></li>
+                                <li><a class="guide-toc-link" href="#look-at-it-with-a-screen-stretch">Look at it with a screen stretch</a></li>
+                                <li><a class="guide-toc-link" href="#why-it-looks-green">Why it looks green</a></li>
+                                <li><a class="guide-toc-link" href="#with-a-mono-camera">With a mono camera</a></li>
+                                <li><a class="guide-toc-link" href="#what-to-check-before-processing">What to check before processing</a></li>
+                                <li><a class="guide-toc-link" href="#what-to-do-before-stretching">What to do before stretching</a></li>
                                 <li><a class="guide-toc-link" href="#summary">Summary</a></li>
                             </ul>
                         </aside>
@@ -161,12 +129,12 @@
                         <img src="../guides/stacked-images-look-like.jpg" alt="What Should Stacked Images Look Like?" class="guide-detail-image">
                     </div>
 
-                    <div class="guide-detail-content"><p>After stacking your astrophotography data into a FITS file, the result might look underwhelming: dim, flat, and possibly green. This is expected, and it's due to the image being in a linear state.</p><h2 id="linear-vs-stretched-images">Linear vs. Stretched Images</h2><p>Most processing software saves stacked images in linear format. This means:</p><ul><li>The brightness values are preserved exactly as captured by the sensor.</li><li>No adjustments are made to enhance contrast or color balance.</li><li>All the faint detail is compressed into the lower end of the histogram.</li></ul><p>Linear images are optimized for data retention, not for display. They contain the full dynamic range from your exposures, which is important for scientific use or high-quality post-processing.</p><p>On the other hand, a stretched image has had a nonlinear transformation applied (typically a histogram stretch or curve), which redistributes pixel brightness to make faint structures visible on a standard screen.</p><h2 id="why-it-looks-green">Why It Looks Green</h2><p>If you're using a one-shot color (OSC) camera, your sensor has a Bayer matrix with 2× as many green pixels as red or blue. After stacking, the green channel is usually dominant unless color calibration has been applied. Most stackers don't do this by default.</p><p>This is corrected later in the processing pipeline through proper white balance or photometric color calibration.</p><h2 id="what-to-check-in-the-stack">What to Check in the Stack</h2><p>Although the image will look dim or unprocessed, you can still evaluate a few technical aspects:</p><ul><li>Star shape: Should be round, indicating good tracking and focus.</li><li>Signal presence: Nebulae or galaxies should be faintly visible.</li><li>Noise: Should be reduced compared to a single sub.</li><li>Histogram: Should show most values away from clipping (especially black point).</li></ul><h2 id="when-to-stretch">When to Stretch</h2><p>You should only stretch the image after performing critical preprocessing steps like:</p><ul><li>Background extraction</li><li>Color calibration</li><li>Noise reduction (if working in linear space)</li></ul><p>Once you're done with those, a non-linear stretch brings out detail and color, and makes the image suitable for final adjustments.</p><h2 id="summary">Summary</h2><ul><li>Stacked FITS files are linear by default.</li><li>Linear images will appear dark, flat, and often green.</li><li>This format preserves dynamic range and is meant for further processing.</li><li>Stretching transforms it into a viewable, high-contrast image.</li><li>Don't judge quality based on initial appearance: evaluate data integrity, not aesthetics.</li></ul>
+                    <div class="guide-detail-content"><p>You stack a night of data, open the result, and it looks like almost nothing: a dark, flat image, maybe with a green tint. That’s normal. The data is fine, it just hasn’t been stretched yet.</p><h2 id="linear-data">Linear data</h2><p>A fresh stack is <strong>linear</strong>: each pixel value is proportional to the light that hit the sensor. Most of a deep sky image is very faint, so nearly all the detail sits in the bottom few percent of the brightness range. On a normal screen that looks almost black, with only the brightest stars and the core of a galaxy showing.</p><p><strong>Stretching</strong> is a non-linear change that lifts the faint parts much more than the bright parts, so the nebula or the galaxy arms become visible. Once you stretch, the data is no longer linear, and some processing steps work best before that point.</p><h2 id="look-at-it-with-a-screen-stretch">Look at it with a screen stretch</h2><p>You don’t have to change the data to see what’s in it. Most processing programs can show a temporary stretch on screen while the file itself stays linear:</p><ul><li><strong>PixInsight:</strong> the Screen Transfer Function (STF). The auto stretch button gives a quick preview.</li><li><strong>Siril:</strong> switch the display mode from Linear to AutoStretch.</li><li>Most other programs have something similar.</li></ul><p>An auto stretch is harsh and noisy on purpose. It’s for checking the data, not for judging how the final image will look.</p><h2 id="why-it-looks-green">Why it looks green</h2><p>With a one-shot color (OSC) camera, the sensor has a Bayer filter with twice as many green pixels as red or blue, and most sensors are also most sensitive to green light. So a fresh stack is often strongly green until you color calibrate it.</p><p>Removing the green is part of normal processing: remove the gradients first, then color calibrate, for example with SPCC in PixInsight or Photometric Color Calibration in Siril.</p><h2 id="with-a-mono-camera">With a mono camera</h2><p>A mono camera gives you one stack per filter, and each one looks dark and gray rather than green. The color comes later, when you combine the red, green and blue stacks, plus luminance or Hα if you have them.</p><h2 id="what-to-check-before-processing">What to check before processing</h2><p>With a screen stretch you can already tell a lot about the data before spending hours on it:</p><ul><li><strong>Stars:</strong> round across the whole frame. Stars stretched in one direction point to tracking or guiding. Odd shapes only in the corners point to tilt or the wrong spacing.</li><li><strong>Background:</strong> some gradient from light pollution or the moon is normal and can be removed. Dark corners or round dust shadows mean the flats didn’t work. See the <a href="flat-frames">flat frames guide</a>.</li><li><strong>Noise:</strong> clearly smoother than a single sub. If it isn’t, check how many frames actually made it into the stack.</li><li><strong>Black point:</strong> the histogram shouldn’t be pressed against the left edge. Clipped blacks can’t be recovered later.</li><li><strong>Signal:</strong> the target should be visible with an auto stretch, even if it’s faint.</li></ul><h2 id="what-to-do-before-stretching">What to do before stretching</h2><p>These steps work best while the data is still linear:</p><ol><li>Crop away the ragged edges from stacking.</li><li>Remove gradients, for example with GraXpert or DBE in PixInsight.</li><li>Color calibrate, if you shot OSC or RGB.</li><li>Deconvolution and noise reduction, if you use them.</li></ol><p>After that you stretch the image, and from then on the work is about contrast, color and detail. You can see where the data ends up in my <a href="../gallery/m31-lrgbha">LRGB and Hα Andromeda</a>.</p><h2 id="summary">Summary</h2><ul><li>A fresh stack is linear, so it looks dark and flat. That’s expected.</li><li>Use a screen stretch to look at it without changing the data.</li><li>Green comes from OSC cameras and goes away with color calibration. Mono stacks are gray.</li><li>Check the stars, background, noise and black point before you process.</li><li>Remove gradients and color calibrate before you stretch.</li></ul>
                     </div>
 
                     <div class="back-button">
-                        <a href="../guides" class="btn-link">
-                            ← Back to Guides
+                        <a href="../guides" class="btn-link btn-secondary">
+                            ← Back to guides
                         </a>
                     </div>
 
@@ -175,20 +143,37 @@
             </div>
 
         </section>
-        <footer class="site-footer">
-            <div class="container site-footer-inner">
-                <p>&copy; 2026 AstroTaca. All images are my own, so please ask before using them.</p>
-                <ul class="site-footer-links">
-                    <li><a href="/contact">Contact</a></li>
-                    <li><a href="https://discord.gg/Xcgum8ekWb" target="_blank" rel="noopener">Discord</a></li>
-                    <li><a href="https://www.astrobin.com/users/astrotaca/" target="_blank" rel="noopener">AstroBin</a></li>
-                    <li><a href="https://youtube.com/@astrotaca" target="_blank" rel="noopener">YouTube</a></li>
-                    <li><a href="https://github.com/astrotaca" target="_blank" rel="noopener">GitHub</a></li>
-                </ul>
-            </div>
-        </footer>
 
-    </main>    <script src="../sidebar.js?v=nav-v2"></script>
+    </main>
+    <footer class="site-footer">
+    <div class="container">
+        <div class="site-footer-top">
+            <div class="site-footer-brand">
+                <a href="/" class="site-logo" aria-label="AstroTaca home">
+                    <img src="/brand/v1/astrotaca-horizontal-white.svg" alt="" class="site-logo-dark" width="947" height="130" loading="lazy">
+                    <img src="/brand/v1/astrotaca-horizontal-charcoal.svg" alt="" class="site-logo-light" width="947" height="130" loading="lazy">
+                </a>
+                <p>Astrophotography hardware, designed and assembled in Norway.</p>
+                <p><a href="mailto:support@astrotaca.com">support@astrotaca.com</a></p>
+            </div>
+            <nav class="site-footer-nav" aria-label="Footer">
+                <div>
+                    <h2>Follow AstroTaca</h2>
+                    <ul>
+                        <li><a href="https://discord.gg/Xcgum8ekWb" target="_blank" rel="noopener">Discord</a></li>
+                        <li><a href="https://youtube.com/@astrotaca" target="_blank" rel="noopener">YouTube</a></li>
+                        <li><a href="https://www.astrobin.com/users/astrotaca/" target="_blank" rel="noopener">AstroBin</a></li>
+                        <li><a href="https://github.com/astrotaca" target="_blank" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>&copy; 2026 AstroTaca. Please ask before using any of the images.</p>
+        </div>
+    </div>
+</footer>
+    <script src="../site-nav.js?v=site-v6"></script>
     <script src="../guide-toc.js"></script>
 </body>
 
