@@ -84,6 +84,7 @@ styles.css                       styles
 *.html                           pages, written by the build
 gallery/, guides/                individual image and guide pages
 images/, brand/                  assets
+manuals/                         manual and quick start PDFs (/manuals/...)
 ```
 
 The data files are the source of truth, so I edit those and rebuild instead of editing the generated HTML directly.
@@ -134,7 +135,7 @@ The flat panel page and the home page use design renders supplied by the owner: 
 
 ## Support & Docs page
 
-`support.html` (`/support`, "Support & Docs" in the header) is for anyone who has a panel, so it's in the header and the downloads are the first thing on it. Like the downloads page on other astronomy shops, each product gets a panel (`#download`) listing its software, quick start, manual and firmware, with what it works with, what it needs and the support email beside it. Under that come the setup steps (`#setup`) and how to get help (`#help`): email, the contact form or Discord. Add a panel for each new product. Downloads and manuals live in the public [AT-Downloads](https://github.com/astrotaca/AT-Downloads) repository.
+`support.html` (`/support`, "Support & Docs" in the header) is for anyone who has a panel, so it's in the header and the downloads are the first thing on it. Like the downloads page on other astronomy shops, each product gets a panel (`#download`) listing its software, quick start, manual and firmware, with what it works with, what it needs and the support email beside it. Under that come the setup steps (`#setup`) and how to get help (`#help`): email, the contact form or Discord. Add a panel for each new product. The manual and quick start PDFs are served from the site (`manuals/`, copied in by `build-cloudflare.js`), so they open in one click without a GitHub page in between. Their source is the public [AT-Downloads](https://github.com/astrotaca/AT-Downloads) repository: when a manual changes there, copy the new PDF into `manuals/` with the same file name. Software and firmware stay in AT-Downloads.
 
 `_redirects` sends old URLs to their new pages: `/about` to `/contact` and `/software` to `/support` (permanent, 301), and `/products` to `/products/flat-panels` (temporary, 302). Cloudflare reads it from `dist/`, and `build-cloudflare.js` copies it there. Add a line to it whenever a page moves.
 ## Guide images

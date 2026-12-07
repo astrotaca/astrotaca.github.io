@@ -44,6 +44,8 @@ function collect(directory, extensions) {
 }
 for (const directory of ['images', 'avatar', 'brand']) collect(directory, assetExtensions);
 for (const directory of ['gallery', 'guides']) collect(directory, new Set(['.html', ...assetExtensions]));
+// Manuals are served from the site itself so a visitor opens the PDF in one click.
+collect('manuals', new Set(['.pdf']));
 
 for (const file of publicFiles) {
   const source = path.join(root, file);
