@@ -34,7 +34,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700;900&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=site-v6">
+    <link rel="stylesheet" href="styles.css?v=site-v7">
     <link rel="stylesheet" href="flatpanel.css?v=panel-v7">
 </head>
 
@@ -167,7 +167,7 @@
                         <label>Your telescope<input type="text" name="telescope" placeholder="Make and model" required></label>
                         <label>Dew shield outside diameter (mm, optional)<input type="number" name="dew_shield_mm" min="1" step="0.1" placeholder="Leave blank if unsure" aria-describedby="panel-diameter-help"></label>
                         <p class="contact-note" id="panel-diameter-help">Across the outside of the dew shield, where the panel clamps on (<a href="#fit">how to measure</a>). The telescope model alone is fine.</p>
-                        <p class="fp-form-note">This isn't an order or reservation. Your email is only used for AstroTaca product news, and you can unsubscribe at any time. The form is handled by Formspree.</p>
+                        <p class="fp-form-note">This isn't an order or reservation. Your email is only used for AstroTaca product news, and you can unsubscribe at any time. The form is handled by Formspree. <a href="/privacy#updates">Privacy policy</a></p>
                         <button type="submit" class="btn-link">Get availability updates</button>
                         <p id="flatpanel-feedback" class="contact-feedback" aria-live="polite"></p>
                     </form>
@@ -216,6 +216,9 @@
         </div>
         <div class="site-footer-bottom">
             <p>&copy; 2026 AstroTaca. Please ask before using any of the images.</p>
+            <ul class="site-footer-legal">
+                <li><a href="/privacy">Privacy</a></li>
+            </ul>
         </div>
     </div>
 </footer>
@@ -265,6 +268,6 @@
         });
     </script>
 
-    <script src="site-nav.js?v=site-v6"></script>
+    <script src="site-nav.js?v=site-v7"></script>
 </body>
 </html>

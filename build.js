@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const shopEnabled = require('./scripts/shop-enabled.js');
+const analyticsId = require('./scripts/analytics-id.js');
 
 const root = __dirname;
 
@@ -211,18 +212,41 @@ function writeFile(filePath, content) {
 }
 
 // Reads the <header> or <footer> from site-header.html / site-footer.html and keeps only the
-// parts that match the shop switch, so no link points at a shop page that isn't live.
-function readPartial(fileName, tagName, withShop) {
+// parts that match the shop and analytics switches, so no link points at a page or feature that isn't live.
+function readPartial(fileName, tagName, { withShop, analyticsId }) {
   // Comments are notes for whoever edits the partial, not page content.
   const source = fs.readFileSync(path.join(root, fileName), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
   const match = source.match(new RegExp(`<${tagName}\\b[\\s\\S]*<\\/${tagName}>`, 'i'));
   if (!match) {
     throw new Error(`Unable to find <${tagName}> in ${fileName}`);
   }
-  const remove = withShop ? 'data-shop-off' : 'data-shop-only';
-  return match[0]
-    .replace(new RegExp(`\\s*<(\\w+)\\b[^>]*\\s${remove}\\b[^>]*>[\\s\\S]*?<\\/\\1>`, 'g'), '')
-    .replace(/\s+data-shop-(?:only|off)\b/g, '');
+  const remove = [withShop ? 'data-shop-off' : 'data-shop-only', ...(analyticsId ? [] : ['data-analytics-only'])];
+  let partial = match[0];
+  for (const attribute of remove) {
+    partial = partial.replace(new RegExp(`\\s*<(\\w+)\\b[^>]*\\s${attribute}\\b[^>]*>[\\s\\S]*?<\\/\\1>`, 'g'), '');
+  }
+  return partial.replace(/\s+data-(?:shop-only|shop-off|analytics-only)\b/g, '');
+}
+
+// Sections of a page that only apply with the shop or Google Analytics on (data-shop-only,
+// data-analytics-only) or off (data-shop-off, data-analytics-off) stay in the file and get the
+// hidden attribute while they don't apply.
+// The build rewrites the source files, so hiding is used instead of deleting, which couldn't be undone.
+function toggleOptional(content, attribute, on) {
+  return content.replace(new RegExp(`<([a-z][\\w-]*)\\b([^>]*\\s${attribute}\\b[^>]*)>`, 'gi'), (tag, name, attributes) =>
+    `<${name}${attributes.replace(/\s+hidden\s*$/, '')}${on ? '' : ' hidden'}>`);
+}
+
+// The cookie banner (consent.js) only goes on the pages when a Google Analytics ID is set.
+// Google's own script is never in the page: consent.js adds it after the visitor accepts.
+function injectConsent(content, analyticsId) {
+  content = content.replace(/\s*<!-- consent -->[\s\S]*?<!-- \/consent -->/g, '');
+  if (!analyticsId) return content;
+  return replaceRegex(content, /\s*<\/body>/i, `
+    <!-- consent -->
+    <script src="/consent.js?v=consent-v1" data-ga-id="${escapeHtml(analyticsId)}" defer></script>
+    <!-- /consent -->
+</body>`, '</body> for the cookie banner script');
 }
 
 // Puts the shared header before <main> and the shared footer after it (idempotent across rebuilds).
@@ -265,7 +289,14 @@ function injectSiteChrome(content, chrome) {
   if (count(/<header class="site-header"/g) !== 1 || count(/<footer class="site-footer"/g) !== 1 || count(/<footer>/g) !== 0) {
     throw new Error('A page ended up with a broken header or footer. Check site-header.html and site-footer.html.');
   }
-  return result;
+  let page = result;
+  for (const [attribute, on] of [
+    ['data-shop-only', chrome.withShop], ['data-shop-off', !chrome.withShop],
+    ['data-analytics-only', Boolean(chrome.analyticsId)], ['data-analytics-off', !chrome.analyticsId],
+  ]) {
+    page = toggleOptional(page, attribute, on);
+  }
+  return injectConsent(page, chrome.analyticsId);
 }
 
 function injectFavicon(content) {
@@ -290,10 +321,10 @@ function injectFavicon(content) {
   }
   content = content.replace(viewportRegex, match => `${match}${block}`);
   // Keep cached styles and navigation scripts in sync with the generated markup.
-  content = content.replace(/href="((?:\.\.\/|\/)?styles\.css)(?:\?[^"]*)?"/g, 'href="$1?v=site-v6"');
+  content = content.replace(/href="((?:\.\.\/|\/)?styles\.css)(?:\?[^"]*)?"/g, 'href="$1?v=site-v7"');
   // sidebar.js became site-nav.js when the sidebar became a top header.
   content = content.replace(/src="((?:\.\.\/|\/)?)sidebar\.js/g, 'src="$1site-nav.js');
-  content = content.replace(/src="((?:\.\.\/|\/)?(?:site-nav|gallery-filter)\.js)(?:\?[^"]*)?"/g, 'src="$1?v=site-v6"');
+  content = content.replace(/src="((?:\.\.\/|\/)?(?:site-nav|gallery-filter)\.js)(?:\?[^"]*)?"/g, 'src="$1?v=site-v7"');
   return injectThemeBootstrap(content);
 }
 
@@ -574,7 +605,7 @@ function buildGuideDetailPages(guidesData, chrome) {
 }
 
 function buildSitemap(galleryImages, guidesData) {
-  const staticPaths = ['', 'flatpanel', 'products/flat-panels', 'products/accessories', 'support', 'guides', 'gallery', 'contact'];
+  const staticPaths = ['', 'flatpanel', 'products/flat-panels', 'products/accessories', 'support', 'guides', 'gallery', 'contact', 'privacy'];
   const entries = [
     ...staticPaths.map(p => ({ path: p })),
     ...galleryImages.map(item => ({ path: `gallery/${item.id}`, lastmod: item.date })),
@@ -613,10 +644,11 @@ function checkNoEmDashes() {
 function main() {
   const galleryImages = loadData('gallery-data.js', 'galleryImages');
   const guidesData = loadData('guides-data.js', 'guidesData');
-  const withShop = shopEnabled();
+  const switches = { withShop: shopEnabled(), analyticsId: analyticsId() };
   const chrome = {
-    header: readPartial('site-header.html', 'header', withShop),
-    footer: readPartial('site-footer.html', 'footer', withShop).replace('{{year}}', String(new Date().getFullYear())),
+    ...switches,
+    header: readPartial('site-header.html', 'header', switches),
+    footer: readPartial('site-footer.html', 'footer', switches).replace('{{year}}', String(new Date().getFullYear())),
   };
 
   buildIndex(galleryImages, guidesData, chrome);
@@ -624,7 +656,7 @@ function main() {
   buildGuides(guidesData, chrome);
   buildGalleryDetailPages(galleryImages, chrome);
   buildGuideDetailPages(guidesData, chrome);
-  buildStaticPages(['contact.html', 'support.html', 'flatpanel.html', 'products/flat-panels.html', 'products/accessories.html', 'shop.html', 'order-complete.html', 'terms.html', '404.html'], chrome);
+  buildStaticPages(['contact.html', 'support.html', 'flatpanel.html', 'products/flat-panels.html', 'products/accessories.html', 'shop.html', 'order-complete.html', 'terms.html', 'privacy.html', '404.html'], chrome);
   buildSitemap(galleryImages, guidesData);
   checkNoEmDashes();
 

@@ -18,6 +18,8 @@ async function main() {
     const html = await response.text();
     const source = fs.readFileSync(path.join(root, file), 'utf8');
     assert.equal(html.match(/<title>(.*?)<\/title>/)?.[1], source.match(/<title>(.*?)<\/title>/)?.[1], `${url}: title`);
+    // Google Analytics may only be loaded by consent.js, after the visitor accepts in the cookie banner.
+    assert.doesNotMatch(source, /googletagmanager\.com|google-analytics\.com/, `${url}: loads Google Analytics without consent`);
     for (const match of source.matchAll(/(?:src|href)="([^"]+)"/g)) {
       const target = new URL(match[1].replaceAll('&amp;', '&'), url);
       if (target.origin === base.origin) {

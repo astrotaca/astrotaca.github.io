@@ -131,10 +131,23 @@ Product catalog → Add product:
 | `ships` | `Usually ships within a week` | Shown next to the stock status and on the card. Be specific, and a little conservative. |
 | `works_with` | `NINA, ASCOM, Windows app` | Software tags under the product name. |
 | `in_box` | `Flat panel, USB-C cable, Quick start card` | "In the box" list. |
+| `sku` | `AT65-REDCAT61` | Product code. Not shown in the shop; AT Orders reads it to know which family and telescope to build and which clamp and cover to print. Panels: `<family>-<telescope>`, the telescope written the way AT Orders writes it in part codes (capitals and digits, no spaces: "RedCat 61" is `REDCAT61`). Accessories get their own code, like `AT-USBC-1M`. |
+| `preorder` | `true` | Sold as a preorder: the button says "Preorder" and the card, cart and Stripe's payment page say so. Put the expected date in `ships` on the same product, like `Ships from March 2027`. |
+| `backorder` | `Ships in 3–4 weeks` | Lets people keep ordering after `stock` reaches 0. The text replaces `ships` once that size is out, and is shown in the cart and on Stripe's payment page. Leave it out and the size shows "Sold out" at 0, as before. |
+| `addons` | `usb-cable` | Other shop products offered on this product's page, comma-separated, up to 4. Use the other product's `group`, or its Stripe product ID (`prod_...`) if it has no group. A single item gets a checkbox, one with sizes gets a dropdown with "No, thanks". Chosen add-ons go in the cart as their own lines, in the same quantity. |
 
-Product-wide fields (`ships`, `works_with`, `in_box`, `badge`, `page`) only need to be on one product of a size group. Size-specific ones (`fit_*`, `scopes`, `specs`, `variant`, `max_per_order`) go on each size.
+Product-wide fields (`ships`, `works_with`, `in_box`, `badge`, `page`, `addons`) only need to be on one product of a size group. Size-specific ones (`fit_*`, `scopes`, `specs`, `variant`, `max_per_order`, `sku`, `preorder`, `backorder`) go on each size, so one size can be on preorder while another is in stock. For a preorder, also put `ships` on that size's product, because the payment page reads it from there.
 
-**Stock (optional)**: open the product's **price** and add metadata `stock` = `5`. It counts down by itself when orders are paid. The product page shows "In stock", then "Only 3 left" near the end and "Sold out" at `0`. Leave it out for items you build to order: they show "Available", or just your `ships` text on the card.
+### Preorders and backorders
+
+- **Preorder**: the product isn't out yet. The customer pays now and it ships from the date you give. Use it for a launch batch.
+- **Backorder**: the product is normally in stock but has run out. The customer can still order and it ships when the next batch is built.
+
+Either way Stripe takes the payment when the order is placed, and the buyer sees which items ship later in the cart and above the Pay button. The order keeps the same note (`delivery` in the checkout's metadata in Stripe). Stock never goes below 0: backordered panels are simply the paid orders that haven't shipped yet.
+
+Always give a realistic date or time span. Customers have to be told the delivery time before they buy, and the 14-day right to cancel still applies; it counts from delivery. If a batch slips, email the people waiting.
+
+**Stock (optional)**: open the product's **price** and add metadata `stock` = `5`. It counts down by itself when orders are paid. The product page shows "In stock", then "Only 3 left" near the end and "Sold out" at `0` (or "Backorder", if the product has `backorder`). Leave it out for items you build to order: they show "Available", or just your `ships` text on the card.
 
 ### Shop-wide text
 

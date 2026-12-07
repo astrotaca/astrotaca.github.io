@@ -31,6 +31,9 @@
     // "true" to show a promotion code box at checkout.
     "SHOP_ALLOW_PROMOTION_CODES": "false",
     // Default limit per item per order; a product's max_per_order metadata overrides it.
-    "SHOP_MAX_QUANTITY": "5"
+    "SHOP_MAX_QUANTITY": "5",
+    // Google Analytics 4 measurement ID (G-...). Only read by the build, not by the Worker.
+    // Empty: no cookie banner and no Google Analytics. Set it (and push) to turn both on; see README.md.
+    "GA_MEASUREMENT_ID": ""
   }
 }

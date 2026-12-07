@@ -66,6 +66,18 @@ The shop is switched off until launch: with `SHOP_ENABLED` set to `"false"` in `
 
 `/shop` sells products set up in Stripe. Stripe holds the products, prices, stock and orders, and its hosted checkout handles payment. Keys are kept in Cloudflare secrets and a gitignored `.dev.vars`, never in the repository; a pre-commit hook (`npm run setup-hooks`) and the build both refuse to continue if a key shows up in tracked files. Setup, adding products and opening the shop are covered in [SHOP.md](SHOP.md).
 
+## Privacy, cookies and Google Analytics
+
+`privacy.html` (`/privacy`, linked in every footer and next to both forms) is the privacy policy. Sections marked `data-shop-only` or `data-analytics-only` stay in the file but are hidden while that switch is off, and `data-analytics-off` the other way round. Its retention periods are promises: keep to them (delete old messages, set Google Analytics to 2 months), and update the page and its date when anything changes.
+
+Google Analytics is off while `GA_MEASUREMENT_ID` in `wrangler.jsonc` is empty: no cookie banner, no Cookie settings link, and the site sets no cookies. To turn it on:
+
+1. In Google Analytics, create a GA4 property and a web data stream for astrotaca.com, and copy its measurement ID (`G-...`). Don't paste Google's tag into any page: `consent.js` adds it after the visitor accepts.
+2. Under Admin, set data retention to 2 months, leave Google signals off, turn off all data sharing settings and granular location and device data, and check that the data processing terms are accepted under Account details.
+3. Put the ID in `GA_MEASUREMENT_ID` and push. Every page then gets the banner (`consent.js`) and the footer gets Cookie settings.
+
+The banner loads nothing from Google until the visitor clicks Accept. Accept and Reject look the same, the choice is kept for six months, and Cookie settings reopens it; rejecting deletes the `_ga` cookies. If the banner text, the purposes or the companies change, raise `VERSION` in `consent.js` so everyone is asked again, and update the privacy page. `check-deployment.js` fails if any page loads Google Analytics directly. To try the banner locally with a made-up ID, run `node build-cloudflare.js --analytics-id=G-TEST12345`, then `npm run build` again before committing.
+
 ## Structure
 
 ```
@@ -73,6 +85,8 @@ build.js                         build script
 gallery-data.js, guides-data.js  content for the gallery and guides
 site-header.html, site-footer.html  shared header and footer, added at build time
 site-nav.js, gallery-filter.js   runtime behavior (phone menu, theme, filtering)
+consent.js                       cookie banner, only deployed while GA_MEASUREMENT_ID is set
+privacy.html                     privacy policy (/privacy)
 flatpanel.html, flatpanel.css    flat panel page (/flatpanel)
 products/                        shop-style category grids (/products/...)
 support.html                     support and documentation (/support)
@@ -108,9 +122,9 @@ Products is a dropdown, like the category menu on astronomy shops: Motorized Fla
 There's no About page. Other astronomy hardware makers don't have one, and a page about one person makes the business look smaller than it is. Contact says "AstroTaca is based in Norway." instead. `/about` redirects there. Norway stays on the site on purpose: buyers need to know where orders ship from, because EU buyers may pay import VAT on parcels from Norway.
 Below 1100px (where the seven links stop fitting) the links move into a menu that opens under the header. The button is labelled "Menu" in words, the open menu disables the page behind it, Escape closes it and returns focus to the button. The phone menu also has the updates (or Shop) button and a direct link to the software and manuals.
 
-The footer only has what the header doesn't: one line about the products ("Astrophotography hardware, designed and assembled in Norway."), the email address (support@astrotaca.com), the community links (Discord, YouTube, AstroBin, GitHub) and, once the shop is on, the terms of sale. It doesn't repeat the header's links.
+The footer only has what the header doesn't: one line about the products ("Astrophotography hardware, designed and assembled in Norway."), the email address (support@astrotaca.com), the community links (Discord, YouTube, AstroBin, GitHub), the privacy policy, the terms of sale once the shop is on, and Cookie settings while Google Analytics is on. It doesn't repeat the header's links.
 
-The header and footer live in `site-header.html` and `site-footer.html`. Elements marked `data-shop-only` are removed while the shop is off and `data-shop-off` ones once it's on (`SHOP_ENABLED` in `wrangler.jsonc`, or `npm run dev:shop`), so no link points at a page that isn't deployed. `scripts/shop-enabled.js` holds that check for both `build.js` and `build-cloudflare.js`. The build fails if a page ends up without exactly one header and one footer.
+The header and footer live in `site-header.html` and `site-footer.html`. Elements marked `data-shop-only` are removed while the shop is off and `data-shop-off` ones once it's on (`SHOP_ENABLED` in `wrangler.jsonc`, or `npm run dev:shop`), so no link points at a page that isn't deployed. `data-analytics-only` elements are removed while `GA_MEASUREMENT_ID` is empty. `scripts/shop-enabled.js` and `scripts/analytics-id.js` hold those checks for both `build.js` and `build-cloudflare.js`. The build fails if a page ends up without exactly one header and one footer.
 
 Image and guide filters are native buttons with `aria-pressed` state. Tab moves between them; Enter or Space selects a category.
 

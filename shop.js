@@ -137,6 +137,8 @@
     function stockStatus(variants) {
         var open = variants.filter(function (v) { return !v.soldOut; });
         if (!open.length) return ['out', 'Sold out'];
+        if (open.every(function (v) { return v.preorder; })) return ['pre', 'Preorder'];
+        if (open.every(function (v) { return v.onBackorder; })) return ['back', 'Backorder'];
         var low = open.filter(function (v) { return v.left; });
         if (low.length === open.length) {
             var left = low.reduce(function (sum, v) { return sum + v.left; }, 0);
@@ -145,6 +147,27 @@
         if (open.some(function (v) { return v.stocked; })) return ['in', 'In stock'];
         // No stock count (built to order): stay positive, the shipping time says the rest.
         return ['order', 'Available'];
+    }
+
+    // The shipping time that goes with a status: the backorder time once only backorders are left.
+    function shipsFor(product, variants, status) {
+        if (status[0] === 'back') {
+            var open = variants.filter(function (v) { return !v.soldOut; });
+            return open.length ? open[0].backorder : '';
+        }
+        return product.ships;
+    }
+
+    // How many of this quantity of a size go on backorder (0 when all of it ships now).
+    function backordered(variant, quantity) {
+        if (variant.onBackorder) return quantity;
+        if (variant.backorder && variant.shipsNow !== null && quantity > variant.shipsNow) return quantity - variant.shipsNow;
+        return 0;
+    }
+
+    // "Ships in 3–4 weeks" -> "ships in 3–4 weeks", for use inside a sentence.
+    function lowerFirst(text) {
+        return text ? text.charAt(0).toLowerCase() + text.slice(1) : '';
     }
 
     function itemName(entry) {
@@ -177,7 +200,8 @@
     function limitFor(entry) {
         if (entry.variant.soldOut) return 0;
         var limit = entry.variant.maxPerOrder || 5;
-        if (entry.variant.left) limit = Math.min(limit, entry.variant.left);
+        // A size that takes backorders can be ordered past its stock; the rest ships later.
+        if (entry.variant.left && !entry.variant.backorder) limit = Math.min(limit, entry.variant.left);
         return limit;
     }
 
@@ -261,6 +285,14 @@
                 info.appendChild(el('span', 'cart-line-variant', entry.variant.label));
             }
             info.appendChild(el('span', 'cart-line-unit', formatMoney(entry.variant.amount, entry.variant.currency) + ' each'));
+            // Say in the cart which items ship later, before the buyer reaches the payment page.
+            var later = backordered(entry.variant, item.quantity);
+            if (entry.variant.preorder) {
+                info.appendChild(el('span', 'cart-line-note', 'Preorder' + (entry.product.ships ? ' · ' + entry.product.ships : '')));
+            } else if (later) {
+                info.appendChild(el('span', 'cart-line-note',
+                    (later === item.quantity ? 'Backorder' : later + ' on backorder') + ' · ' + entry.variant.backorder));
+            }
 
             var controls = el('div', 'cart-line-controls');
             controls.appendChild(stepper(item.quantity, function () { return limitFor(entry); }, function (value) {
@@ -429,6 +461,8 @@
             media.appendChild(el('span', 'shop-badge shop-badge-out', status[1]));
         } else if (product.badge) {
             media.appendChild(el('span', 'shop-badge', product.badge));
+        } else if (status[0] === 'pre') {
+            media.appendChild(el('span', 'shop-badge', status[1]));
         }
         card.appendChild(media);
 
@@ -456,8 +490,9 @@
         var availability = el('span', 'shop-card-availability shop-status-' + status[0]);
         availability.appendChild(el('span', 'shop-dot'));
         var availabilityText = status[1];
-        if (status[0] === 'order' && product.ships) availabilityText = product.ships;
-        else if (status[0] !== 'out' && product.ships) availabilityText += ' · ' + product.ships;
+        var shipsText = shipsFor(product, product.variants, status);
+        if (status[0] === 'order' && shipsText) availabilityText = shipsText;
+        else if (status[0] !== 'out' && shipsText) availabilityText += ' · ' + shipsText;
         availability.appendChild(document.createTextNode(availabilityText));
         price.appendChild(availability);
         foot.appendChild(price);
@@ -477,11 +512,11 @@
         var box = el('div', 'shop-empty');
         box.appendChild(icon('box'));
         box.appendChild(el('h2', null, 'Nothing for sale just yet'));
-        var p = el('p', null, 'The flat panel is on its way. ');
-        var link = el('a', null, 'Register your interest');
+        var p = el('p', null, 'The flat panel is in development. ');
+        var link = el('a', null, 'Get availability updates');
         link.href = '/flatpanel#panel-interest';
         p.appendChild(link);
-        p.appendChild(document.createTextNode(' and I\'ll let you know when it\'s available.'));
+        p.appendChild(document.createTextNode(' to hear when it can be ordered.'));
         box.appendChild(p);
         gridEl.appendChild(box);
     }
@@ -692,10 +727,10 @@
                 } else {
                     result.classList.add('is-miss');
                     result.appendChild(document.createTextNode('No size fits ' + mm + ' mm yet. '));
-                    var tell = el('a', null, 'Tell me about your telescope');
+                    var tell = el('a', null, 'Send your telescope model');
                     tell.href = '/contact';
                     result.appendChild(tell);
-                    result.appendChild(document.createTextNode(' and I\'ll let you know if a size is planned.'));
+                    result.appendChild(document.createTextNode(' to hear if a size is planned.'));
                 }
             });
             info.appendChild(finder);
@@ -705,17 +740,79 @@
         var availability = el('div', 'pd-availability');
         var stockEl = el('span', 'pd-stock');
         availability.appendChild(stockEl);
-        if (product.ships) {
-            var ships = el('span', 'pd-ships');
-            ships.appendChild(icon('truck'));
-            ships.appendChild(document.createTextNode(product.ships));
-            availability.appendChild(ships);
-        }
+        // The shipping time changes to the backorder time when the chosen size has run out.
+        var ships = el('span', 'pd-ships');
+        ships.appendChild(icon('truck'));
+        var shipsLabel = document.createTextNode('');
+        ships.appendChild(shipsLabel);
+        availability.appendChild(ships);
         info.appendChild(availability);
+
+        // Add-ons: other shop products offered with this one ("addons" metadata in Stripe), like a cable.
+        // They go in the cart as their own lines, in the same quantity, and can be removed there.
+        var addonChoices = [];
+        var currency = product.variants[0].currency;
+        var addonProducts = product.addons.map(function (id) {
+            return products.filter(function (p) { return p.id === id; })[0];
+        }).filter(function (p) {
+            return p && p !== product && available(p).some(function (v) { return v.currency === currency; });
+        });
+        var totalEl = null;
+        if (addonProducts.length) {
+            var addonBox = el('fieldset', 'pd-addons');
+            addonBox.appendChild(el('legend', null, 'Add-ons'));
+            addonProducts.forEach(function (addon, index) {
+                var open = available(addon).filter(function (v) { return v.currency === currency; });
+                var row = el('div', 'pd-addon');
+                var fieldId = 'pd-addon-' + index;
+                if (open.length === 1) {
+                    var check = el('input');
+                    check.type = 'checkbox';
+                    check.id = fieldId;
+                    check.addEventListener('change', update);
+                    var checkLabel = el('label', 'pd-addon-label');
+                    checkLabel.htmlFor = fieldId;
+                    checkLabel.appendChild(el('span', 'pd-addon-name', itemName({ product: addon, variant: open[0] })));
+                    checkLabel.appendChild(el('span', 'pd-addon-price', '+' + formatMoney(open[0].amount, open[0].currency)));
+                    row.appendChild(check);
+                    row.appendChild(checkLabel);
+                    addonChoices.push({
+                        chosen: function () { return check.checked ? open[0] : null; },
+                        reset: function () { check.checked = false; }
+                    });
+                } else {
+                    var selectLabel = el('label', 'pd-addon-name', addon.name);
+                    selectLabel.htmlFor = fieldId;
+                    var select = el('select', 'pd-addon-select');
+                    select.id = fieldId;
+                    select.appendChild(new Option('No, thanks', ''));
+                    open.forEach(function (variant) {
+                        select.appendChild(new Option((variant.label || addon.name) + ', +' + formatMoney(variant.amount, variant.currency), variant.price));
+                    });
+                    select.addEventListener('change', update);
+                    row.classList.add('has-select');
+                    row.appendChild(selectLabel);
+                    row.appendChild(select);
+                    addonChoices.push({
+                        chosen: function () { return catalog[select.value] ? catalog[select.value].variant : null; },
+                        reset: function () { select.value = ''; }
+                    });
+                }
+                addonBox.appendChild(row);
+            });
+            totalEl = el('p', 'pd-total');
+            totalEl.setAttribute('aria-live', 'polite');
+            addonBox.appendChild(totalEl);
+            info.appendChild(addonBox);
+        }
+
+        function chosenAddons() {
+            return addonChoices.map(function (choice) { return choice.chosen(); }).filter(Boolean);
+        }
 
         var buy = el('div', 'pd-buy');
         var room = function () { return Math.max(1, limitFor(catalog[selected.price]) - quantityOf(selected.price)); };
-        var qty = stepper(qtyValue, room, function (value) { qtyValue = value; }, product.name);
+        var qty = stepper(qtyValue, room, function (value) { qtyValue = value; update(); }, product.name);
         buy.appendChild(qty);
         var addButton = el('button', 'btn-link pd-add', 'Add to cart');
         addButton.type = 'button';
@@ -739,7 +836,12 @@
 
         addButton.addEventListener('click', function () {
             showMessage('');
-            setQuantity(selected.price, quantityOf(selected.price) + qtyValue);
+            var added = qtyValue;
+            setQuantity(selected.price, quantityOf(selected.price) + added);
+            chosenAddons().forEach(function (variant) {
+                setQuantity(variant.price, quantityOf(variant.price) + added);
+            });
+            addonChoices.forEach(function (choice) { choice.reset(); });
             qtyValue = 1;
             update();
             openCart();
@@ -749,7 +851,7 @@
         help.appendChild(icon('chat'));
         var helpText = el('p');
         helpText.appendChild(el('strong', null, 'Not sure it fits your rig? '));
-        helpText.appendChild(document.createTextNode('Send me your telescope and imaging train and I\'ll check before you order. '));
+        helpText.appendChild(document.createTextNode('Send your telescope and imaging train to have the fit checked before you order. '));
         var contact = el('a', null, 'Ask a question');
         contact.href = '/contact';
         helpText.appendChild(contact);
@@ -902,11 +1004,29 @@
             qty.set(qtyValue);
             qty.hidden = selected.soldOut || full;
             addButton.disabled = selected.soldOut || full || !shopOpen;
-            addButton.textContent = selected.soldOut ? 'Sold out' : (full ? 'Limit reached' : 'Add to cart');
-            note.textContent = inCart
-                ? inCart + ' in your cart' + (full ? ' (limit ' + limit + ' per order)' : '')
-                : '';
+            addButton.textContent = selected.soldOut ? 'Sold out' : (full ? 'Limit reached' : (selected.preorder ? 'Preorder' : 'Add to cart'));
+
+            var shipText = selected.onBackorder ? selected.backorder : product.ships;
+            shipsLabel.textContent = shipText;
+            ships.hidden = !shipText;
+
+            var notes = [];
+            if (inCart) notes.push(inCart + ' in your cart' + (full ? ' (limit ' + limit + ' per order).' : '.'));
+            // Some in stock, the rest on backorder: say so before the button is pressed.
+            var wanted = full ? inCart : inCart + qtyValue;
+            if (!selected.onBackorder && backordered(selected, wanted)) {
+                notes.push('Only ' + selected.shipsNow + ' in stock. The rest are on backorder (' +
+                    lowerFirst(selected.backorder.replace(/[.\s]+$/, '')) + ').');
+            }
+            note.textContent = notes.join(' ');
             note.hidden = !note.textContent;
+
+            if (totalEl) {
+                var extras = chosenAddons();
+                var total = extras.reduce(function (sum, variant) { return sum + variant.amount * qtyValue; }, selected.amount * qtyValue);
+                totalEl.textContent = extras.length ? 'Total with add-ons: ' + formatMoney(total, selected.currency) : '';
+                totalEl.hidden = !extras.length;
+            }
             renderSpecs();
         }
         refreshers.push(update);
@@ -986,10 +1106,15 @@
                     p.worksWith = p.worksWith || [];
                     p.ships = p.ships || '';
                     p.inBox = p.inBox || [];
+                    p.addons = p.addons || [];
                     p.variants.forEach(function (v) {
                         v.specs = v.specs || [];
                         v.scopes = v.scopes || [];
                         v.fit = v.fit || null;
+                        v.preorder = Boolean(v.preorder);
+                        v.backorder = v.backorder || '';
+                        v.onBackorder = Boolean(v.onBackorder);
+                        v.shipsNow = typeof v.shipsNow === 'number' ? v.shipsNow : null;
                     });
                     p.description = p.description || '';
                     return p;

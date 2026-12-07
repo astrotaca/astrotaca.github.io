@@ -20,11 +20,14 @@ for (const entry of fs.readdirSync(output)) {
 const shopEnabled = require('./scripts/shop-enabled.js');
 const shopFiles = ['shop.html', 'order-complete.html', 'terms.html', 'shop.css', 'shop.js'];
 const withShop = shopEnabled();
+// consent.js (the cookie banner) is only deployed when a Google Analytics ID is set in wrangler.jsonc.
+const withAnalytics = Boolean(require('./scripts/analytics-id.js')());
 
 const publicFiles = [
   'index.html', 'gallery.html', 'guides.html', 'flatpanel.html',
-  'products/flat-panels.html', 'products/accessories.html', 'support.html', 'contact.html', '404.html',
+  'products/flat-panels.html', 'products/accessories.html', 'support.html', 'contact.html', 'privacy.html', '404.html',
   ...(withShop ? shopFiles : []),
+  ...(withAnalytics ? ['consent.js'] : []),
   'styles.css', 'home.css', 'flatpanel.css',
   'site-nav.js', 'gallery-filter.js', 'guide-toc.js',
   'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png',

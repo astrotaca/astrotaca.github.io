@@ -557,6 +557,90 @@
 .shop-status-low { color: var(--shop-low); }
 .shop-status-out { color: var(--shop-out); }
 .shop-status-order { color: var(--shop-in); }
+.shop-status-pre { color: var(--accent-text); }
+.shop-status-back { color: var(--shop-low); }
+
+/* Add-ons (product metadata "addons"): a checkbox per single item, a dropdown when it comes in sizes. */
+.pd-addons {
+    margin: 0 0 1rem;
+    padding: 0.75rem 0.9rem 0.85rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+}
+
+.pd-addons legend {
+    padding: 0 0.35rem;
+    color: var(--heading-color);
+    font-size: 0.95rem;
+    font-weight: var(--font-weight-bold);
+}
+
+.pd-addon {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0;
+    font-size: 0.93rem;
+}
+
+.pd-addon input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+    accent-color: var(--accent-color);
+}
+
+.pd-addon-label {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    cursor: pointer;
+}
+
+.pd-addon-name {
+    color: var(--heading-color);
+}
+
+.pd-addon-price {
+    color: var(--gray-text);
+    white-space: nowrap;
+}
+
+.pd-addon.has-select {
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.pd-addon-select {
+    max-width: 100%;
+    padding: 0.4rem 0.55rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--body-bg);
+    color: var(--body-color);
+    font: inherit;
+}
+
+.pd-addon input:focus-visible,
+.pd-addon-select:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.pd-total {
+    margin: 0.5rem 0 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border-color);
+    color: var(--heading-color);
+    font-weight: var(--font-weight-bold);
+}
+
+.pd-total[hidden],
+.pd-ships[hidden] {
+    display: none;
+}
 
 .pd-sizes {
     margin: 0 0 1.5rem;
@@ -1282,6 +1366,13 @@ html.cart-open body {
 .cart-line-unit {
     color: var(--gray-text);
     font-size: 0.88rem;
+}
+
+/* "Preorder · Ships from March" or "Backorder · Ships in 3–4 weeks" */
+.cart-line-note {
+    color: var(--shop-low);
+    font-size: 0.85rem;
+    font-weight: var(--font-weight-bold);
 }
 
 .cart-line-controls {

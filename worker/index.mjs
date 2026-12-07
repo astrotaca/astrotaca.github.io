@@ -72,8 +72,12 @@ function listFromEnv(value, pattern) {
   return String(value || '').split(',').map(item => item.trim()).filter(item => pattern.test(item));
 }
 
+function isYes(value) {
+  return /^(true|yes|1)$/i.test(String(value ?? '').trim());
+}
+
 function isListed(product) {
-  return Boolean(product && typeof product === 'object' && product.active && /^(true|yes|1)$/i.test(product.metadata?.shop || ''));
+  return Boolean(product && typeof product === 'object' && product.active && isYes(product.metadata?.shop));
 }
 
 function isSellablePrice(price) {
@@ -124,6 +128,24 @@ function fitRange(meta) {
   const max = Number.parseFloat(meta.fit_max_mm);
   if (!Number.isFinite(min) || !Number.isFinite(max) || min <= 0 || max < min || max > 2000) return null;
   return { min, max };
+}
+
+// Owner text as one sentence, whether or not it already ends with a full stop.
+function sentence(text) {
+  return `${text.replace(/[.!\s]+$/, '')}.`;
+}
+
+// Add-ons offered on a product page, by the id of another shop product or its group:
+// "usb-cable, prod_123" -> ['usb-cable', 'prod_123']. Anything that isn't a plain id is dropped.
+function addonList(value) {
+  return shortList(value, 4, 64).filter(id => /^[A-Za-z0-9_-]+$/.test(id));
+}
+
+// Preorder and backorder are set per Stripe product (per size), like stock is per size.
+// backorder holds the shipping time shown once that size runs out, e.g. "Ships in 3–4 weeks".
+function orderTerms(product) {
+  const meta = product?.metadata || {};
+  return { preorder: isYes(meta.preorder), backorder: shortLabel(meta.backorder, 80), ships: shortLabel(meta.ships, 80) };
 }
 
 // Only allow links to our own pages, so product data can never inject javascript: or off-site URLs.
@@ -181,6 +203,7 @@ export async function loadCatalog(stripe, env) {
         ships: shortLabel(meta.ships, 80),
         worksWith: shortList(meta.works_with),
         inBox: shortList(meta.in_box, 15, 80),
+        addons: addonList(meta.addons),
         page: safePagePath(meta.page),
         sort,
         variants: [],
@@ -195,8 +218,11 @@ export async function loadCatalog(stripe, env) {
     if (!entry.ships) entry.ships = shortLabel(meta.ships, 80);
     if (!entry.worksWith.length) entry.worksWith = shortList(meta.works_with);
     if (!entry.inBox.length) entry.inBox = shortList(meta.in_box, 15, 80);
+    if (!entry.addons.length) entry.addons = addonList(meta.addons);
 
     const stock = stockOf(price);
+    const { preorder, backorder } = orderTerms(product);
+    const limit = maxPerOrder(product, env);
     entry.variants.push({
       price: price.id,
       label: meta.variant || price.nickname || (meta.group ? product.name : ''),
@@ -205,13 +231,18 @@ export async function loadCatalog(stripe, env) {
       image: images[0] || null,
       images,
       sort,
-      maxPerOrder: maxPerOrder(product, env),
+      maxPerOrder: limit,
       fit: fitRange(meta),
       scopes: shortList(meta.scopes, 20, 60),
       specs: specList(meta.specs),
       stocked: stock !== null,
-      soldOut: stock === 0,
+      soldOut: stock === 0 && !backorder,
+      preorder,
+      backorder,
+      onBackorder: stock === 0 && Boolean(backorder),
       left: stock !== null && stock > 0 && stock <= LOW_STOCK ? stock : null,
+      // How many ship right away, when an order could be bigger than the stock and the rest goes on backorder.
+      shipsNow: backorder && stock !== null && stock > 0 && stock < limit ? stock : null,
     });
   }
 
@@ -271,6 +302,8 @@ async function handleCheckout(request, env) {
     })));
 
   let currency;
+  // Shown on Stripe's payment page above the Pay button, so the buyer sees it before paying.
+  const deliveryNotes = [];
   for (const [index, price] of prices.entries()) {
     const { quantity } = cart[index];
     if (!isSellablePrice(price)) {
@@ -285,10 +318,19 @@ async function handleCheckout(request, env) {
       return json({ error: `You can order at most ${maxPerOrder(price.product, env)} of ${name}.` }, 400);
     }
     const stock = stockOf(price);
-    if (stock !== null && quantity > stock) {
+    const terms = orderTerms(price.product);
+    const short = stock !== null && quantity > stock;
+    if (short && !terms.backorder) {
       return json({ error: stock === 0 ? `${name} is sold out.` : `Only ${stock} of ${name} left.` }, 409);
     }
+    if (terms.preorder) {
+      deliveryNotes.push(`Preorder: ${name}.${terms.ships ? ` ${sentence(terms.ships)}` : ''}`);
+    } else if (short) {
+      const which = stock > 0 ? `${quantity - stock} of ${quantity} ${name}` : name;
+      deliveryNotes.push(`Backorder: ${which}. ${sentence(terms.backorder)}`);
+    }
   }
+  const deliveryNote = deliveryNotes.join(' ');
 
   const site = siteOrigin(env);
   const shippingRates = listFromEnv(env.SHOP_SHIPPING_RATES, /^shr_[A-Za-z0-9]+$/);
@@ -302,7 +344,9 @@ async function handleCheckout(request, env) {
     phone_number_collection: { enabled: true },
     automatic_tax: env.SHOP_AUTOMATIC_TAX === 'true' ? { enabled: true } : undefined,
     allow_promotion_codes: env.SHOP_ALLOW_PROMOTION_CODES === 'true' ? true : undefined,
-    metadata: { source: SESSION_SOURCE },
+    custom_text: deliveryNote ? { submit: { message: deliveryNote.slice(0, 1000) } } : undefined,
+    // Kept with the order so AT Orders and the Stripe dashboard show what ships later.
+    metadata: { source: SESSION_SOURCE, delivery: deliveryNote ? deliveryNote.slice(0, 500) : undefined },
     payment_intent_data: { metadata: { source: SESSION_SOURCE } },
   });
 

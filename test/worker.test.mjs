@@ -212,6 +212,31 @@ test('separate size products that share a group become one card with a size pick
   assert.equal(single.variants[0].label, '', 'ungrouped products need no size label');
 });
 
+test('preorders, backorders and add-ons come from product metadata', async () => {
+  const panel = stripe.prices.price_small.product;
+  panel.metadata = { ...panel.metadata, addons: 'usb-cable, prod_x, javascript:alert(1), <b>' };
+  const backorderPanel = product('prod_back', { name: 'Back panel', metadata: { shop: 'true', backorder: 'Ships in 3–4 weeks', max_per_order: '5' } });
+  const preorderPanel = product('prod_pre', { name: 'Pre panel', metadata: { shop: 'true', preorder: 'yes', ships: 'Ships from March 2027' } });
+  stripe.prices.price_back_out = price('price_back_out', backorderPanel, { metadata: { stock: '0' } });
+  stripe.prices.price_back_some = price('price_back_some', product('prod_back_some', { name: 'Some panel', metadata: { shop: 'true', backorder: 'Ships in 3–4 weeks', max_per_order: '5' } }), { metadata: { stock: '4' } });
+  stripe.prices.price_pre = price('price_pre', preorderPanel);
+
+  const { products } = await (await call('/api/products')).json();
+  const byId = Object.fromEntries(products.map(p => [p.id, p]));
+  assert.deepEqual(byId.prod_panel.addons, ['usb-cable', 'prod_x'], 'only plain ids are kept');
+  const out = byId.prod_back.variants[0];
+  assert.equal(out.soldOut, false, 'a size that takes backorders is never sold out');
+  assert.equal(out.onBackorder, true);
+  assert.equal(out.backorder, 'Ships in 3–4 weeks');
+  const some = byId.prod_back_some.variants[0];
+  assert.equal(some.onBackorder, false);
+  assert.equal(some.shipsNow, 4, 'stock is shown when an order of 5 could go over it');
+  assert.equal(some.left, null, 'four is not low stock');
+  assert.equal(byId.prod_pre.variants[0].preorder, true);
+  assert.equal(byId.prod_panel.variants[2].soldOut, true, 'without backorder, stock 0 is still sold out');
+  assert.equal(byId.prod_panel.variants[2].shipsNow, null);
+});
+
 test('product page links must be local paths', async () => {
   stripe.prices.price_large.product.metadata.page = 'javascript:alert(1)';
   const body = await (await call('/api/products')).json();
@@ -280,6 +305,30 @@ test('checkout enforces stock, per-order limits and a single currency', async ()
   stripe.prices.price_usd.product.metadata.shop = 'true';
   assert.equal((await checkout([{ price: 'price_large', quantity: 1 }, { price: 'price_usd', quantity: 1 }])).status, 400);
   assert.equal(stripe.sessions.length, 0);
+});
+
+test('backorders can go past stock, and the payment page says what ships later', async () => {
+  const panel = stripe.prices.price_small.product;
+  panel.metadata = { ...panel.metadata, backorder: 'Ships in 3–4 weeks.' };
+  const response = await checkout([{ price: 'price_small', quantity: 3 }, { price: 'price_soldout', quantity: 1 }]);
+  assert.equal(response.status, 200, '3 ordered with 2 in stock, and one of a size with none');
+  const form = stripe.sessions[0];
+  const message = form.get('custom_text[submit][message]');
+  assert.equal(message, 'Backorder: 1 of 3 Flat panel (100 mm). Ships in 3–4 weeks. Backorder: Flat panel (200 mm). Ships in 3–4 weeks.');
+  assert.equal(form.get('metadata[delivery]'), message);
+
+  delete panel.metadata.backorder;
+  panel.metadata.preorder = 'true';
+  panel.metadata.ships = 'Ships from March 2027';
+  stripe.prices.price_small.metadata.stock = '5';
+  assert.equal((await checkout([{ price: 'price_small', quantity: 1 }])).status, 200);
+  assert.equal(stripe.sessions[1].get('custom_text[submit][message]'), 'Preorder: Flat panel (100 mm). Ships from March 2027.');
+  assert.equal((await checkout([{ price: 'price_soldout', quantity: 1 }])).status, 409, 'a preorder with no stock left is sold out');
+
+  delete panel.metadata.preorder;
+  assert.equal((await checkout([{ price: 'price_large', quantity: 1 }])).status, 200);
+  assert.equal(stripe.sessions[2].get('custom_text[submit][message]'), null, 'no note for items that ship normally');
+  assert.equal(stripe.sessions[2].get('metadata[delivery]'), null);
 });
 
 test('checkout stays closed until shipping countries are configured', async () => {

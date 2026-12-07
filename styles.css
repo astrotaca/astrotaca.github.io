@@ -621,6 +621,182 @@ body {
     margin: 0;
 }
 
+.site-footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Cookie settings is a button, because it opens the cookie banner, but looks like the links next to it. */
+.site-footer-link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--gray-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.site-footer-link:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 0.35rem;
+    text-decoration-thickness: 2px;
+}
+
+/* ===== Cookie banner (consent.js, only on the pages while Google Analytics is switched on) ===== */
+/* Accept and Reject share one button style on purpose: rejecting must be as easy and as visible
+   as accepting. The page keeps room at the bottom so the banner never hides the footer. */
+:root.consent-open body {
+    padding-bottom: var(--consent-space, 0);
+}
+
+.consent-banner {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1500;
+    border-top: 1px solid var(--border-color);
+    background: var(--header-bg);
+    color: var(--body-color);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25);
+}
+
+.consent-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.1rem var(--gutter);
+}
+
+.consent-text {
+    flex: 1 1 32rem;
+}
+
+.consent-banner h2 {
+    margin: 0 0 0.35rem;
+    color: var(--heading-color);
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: var(--font-weight-bold);
+}
+
+.consent-banner h2:focus {
+    outline: none;
+}
+
+.consent-banner p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+.consent-banner .consent-current {
+    margin-top: 0.35rem;
+    color: var(--gray-text);
+}
+
+.consent-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.consent-actions .btn-link {
+    min-width: 7.5rem;
+}
+
+@media (max-width: 600px) {
+    .consent-inner {
+        padding: 1rem 1.25rem;
+    }
+
+    .consent-actions {
+        width: 100%;
+    }
+
+    .consent-actions .btn-link {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+:root.light-mode .consent-banner {
+    box-shadow: 0 -4px 18px rgba(28, 48, 73, 0.1);
+}
+
+/* ===== Privacy page (privacy.html) ===== */
+.legal {
+    max-width: 760px;
+}
+
+.legal h2 {
+    margin: 2.5rem 0 0.85rem;
+    font-size: 1.35rem;
+}
+
+.legal ul {
+    margin: 0 0 1rem;
+    padding-left: 1.4rem;
+}
+
+.legal li {
+    margin-bottom: 0.4rem;
+    line-height: 1.7;
+}
+
+.legal-updated {
+    margin: 0.75rem 0 0;
+    color: var(--gray-text);
+    font-size: 0.88rem;
+}
+
+.legal-toc ul {
+    columns: 2 220px;
+    column-gap: 2rem;
+    margin: 0;
+    color: var(--gray-text);
+}
+
+.legal-toc li {
+    margin-bottom: 0.25rem;
+    break-inside: avoid;
+}
+
+.legal-table-wrap {
+    overflow-x: auto;
+    margin: 0 0 1rem;
+}
+
+.legal table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+}
+
+.legal th,
+.legal td {
+    padding: 0.55rem 0.75rem 0.55rem 0;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
+    vertical-align: top;
+}
+
+.legal th {
+    color: var(--heading-color);
+}
+
+.legal td:first-child {
+    white-space: nowrap;
+}
+
 @media (max-width: 768px) {
     .site-footer {
         padding-top: 2.5rem;

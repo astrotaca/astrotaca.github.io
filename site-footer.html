@@ -8,8 +8,10 @@
 
 <!--
     build.js copies this <footer> to the end of every page and fills in {{year}}.
-    It only has what the header doesn't: the company line, the email address and the community links.
+    It only has what the header doesn't: the company line, the email address, the community links and the legal links.
     data-shop-only: removed while the shop is off. data-shop-off: removed once the shop is on.
+    data-analytics-only: removed while GA_MEASUREMENT_ID in wrangler.jsonc is empty.
+    Cookie settings reopens the cookie banner (consent.js), so a visitor can change their choice at any time.
 -->
 <footer class="site-footer">
     <div class="container">
@@ -36,7 +38,11 @@
         </div>
         <div class="site-footer-bottom">
             <p>&copy; {{year}} AstroTaca. Please ask before using any of the images.</p>
-            <a href="/terms" data-shop-only>Terms of sale</a>
+            <ul class="site-footer-legal">
+                <li><a href="/privacy">Privacy</a></li>
+                <li data-shop-only><a href="/terms">Terms of sale</a></li>
+                <li data-analytics-only><button type="button" class="site-footer-link" data-cookie-settings>Cookie settings</button></li>
+            </ul>
         </div>
     </div>
 </footer>
