@@ -1075,6 +1075,11 @@ body {
     line-height: 1.6;
 }
 
+/* Filter buttons under the intro line (Guides, Gallery). */
+.section-header .lead + .tags {
+    margin-top: 1.25rem;
+}
+
 
 
 .tags {

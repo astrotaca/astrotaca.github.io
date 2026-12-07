@@ -69,9 +69,9 @@ Paste the `whsec_...` it prints into `.dev.vars` as `STRIPE_WEBHOOK_SECRET`, the
 These are public settings, not secrets, so they live in `wrangler.jsonc`:
 
 - `SHOP_ENABLED`: `"true"` publishes the shop pages and opens the API. Leave `"false"` until you launch.
-- `SHOP_SHIP_COUNTRIES`: two-letter codes you ship to, e.g. `"NO,SE,DK,DE"`. **Checkout stays closed while this is empty.**
+- `SHOP_SHIP_COUNTRIES`: two-letter codes you ship to, e.g. `"NO"`. **Checkout stays closed while this is empty.** Add a country only once you're registered there: each EU country needs its own electronics recycling and packaging registrations before you ship to it. Leave out `GB` until the shop has a UK minimum order (see [Prices and VAT](#prices-and-vat)).
 - `SHOP_SHIPPING_RATES`: shipping rate IDs (`shr_...`) from Stripe (Product catalog → Shipping rates). The customer picks one at checkout.
-- `SHOP_AUTOMATIC_TAX`: `"true"` once Stripe Tax is set up.
+- `SHOP_AUTOMATIC_TAX`: `"true"` only after VAT registration, once the Norwegian registration is added in Stripe Tax. Before that, no VAT is charged.
 - `SHOP_ALLOW_PROMOTION_CODES`: `"true"` to show a discount-code box.
 - `SHOP_MAX_QUANTITY`: default per-item limit per order.
 
@@ -94,7 +94,7 @@ These are public settings, not secrets, so they live in `wrangler.jsonc`:
 5. Open the shop to the public:
    - `wrangler.jsonc`: set `SHOP_ENABLED` to `"true"`.
    - `shop.html`: delete the `<meta name="robots" content="noindex">` line.
-   - `terms.html`: fill in every highlighted `terms-placeholder` (business name, organisation number, address, email, phone, VAT line, date), then delete its `noindex` line.
+   - `terms.html`: fill in every highlighted `terms-placeholder` (business name, organisation number, address, email, phone, VAT line, date, how customers return old electronics), then delete its `noindex` line.
    - `build.js`: add `'shop'` and `'terms'` to `staticPaths` in `buildSitemap`.
    - `flatpanel.html`: swap the "Not available to order yet" status and the interest form for a link to `/shop`.
    - Run `npm run build`, commit and push. Cloudflare deploys it as usual; secrets are kept between deploys.
@@ -149,6 +149,18 @@ Always give a realistic date or time span. Customers have to be told the deliver
 
 **Stock (optional)**: open the product's **price** and add metadata `stock` = `5`. It counts down by itself when orders are paid. The product page shows "In stock", then "Only 3 left" near the end and "Sold out" at `0` (or "Backorder", if the product has `backorder`). Leave it out for items you build to order: they show "Available", or just your `ships` text on the card.
 
+### Prices and VAT
+
+Norwegian law decides how prices are shown, so set them up like this:
+
+- **Buyers in Norway** must see the full price. Set the NOK price at the level it will have with 25 % VAT included. Before AstroTaca is VAT-registered no VAT is charged; after registration the same price includes it, so it doesn't jump.
+- **Buyers abroad** pay a VAT-free export price, in EUR or GBP at the price without VAT. They pay import VAT and the carrier's fee on delivery, as the shop and terms already say.
+- **Adaptive Pricing** (in Stripe's payment settings) converts one price into the buyer's currency. The NOK price is set with room for VAT, so converting it charges foreign buyers 25 % too much: turn Adaptive Pricing off, or give each price its own EUR and GBP amounts.
+- **Tax behaviour** (inclusive or exclusive) can't be changed once a price has it. NOK is inclusive; EUR and GBP are exclusive.
+- **VAT registration** is required once sales pass NOK 50,000 in any 12 months, and exports count.
+- **UK orders of £135 or less** would require UK VAT registration, which is why `GB` stays out of `SHOP_SHIP_COUNTRIES` for now.
+- **Each product shows one currency today:** the currency of its price. Showing NOK in Norway and EUR or GBP elsewhere for the same product needs a change to the shop.
+
 ### Shop-wide text
 
 These live in `shop.html`, not Stripe:
@@ -178,7 +190,7 @@ Everyday changes:
 
 - If two people buy the very last unit within the same second, both payments can succeed. Refund one from the dashboard; at small volumes this is rare.
 - `shop.js` only redirects to `https://checkout.stripe.com/`. If you ever set up a custom checkout domain in Stripe, add it there.
-- Shipping countries, VAT and returns rules depend on where you sell. Set these up in Stripe (shipping rates, Stripe Tax). The terms of sale are in `terms.html` (`/terms`), linked from "Before you order" and the cart.
+- Shipping countries, VAT and returns rules depend on where you sell. Shipping rates live in Stripe, VAT is covered in [Prices and VAT](#prices-and-vat), and the terms of sale are in `terms.html` (`/terms`), linked from "Before you order" and the cart.
 
 ## Tests
 

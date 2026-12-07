@@ -321,10 +321,10 @@ function injectFavicon(content) {
   }
   content = content.replace(viewportRegex, match => `${match}${block}`);
   // Keep cached styles and navigation scripts in sync with the generated markup.
-  content = content.replace(/href="((?:\.\.\/|\/)?styles\.css)(?:\?[^"]*)?"/g, 'href="$1?v=site-v7"');
+  content = content.replace(/href="((?:\.\.\/|\/)?styles\.css)(?:\?[^"]*)?"/g, 'href="$1?v=site-v8"');
   // sidebar.js became site-nav.js when the sidebar became a top header.
   content = content.replace(/src="((?:\.\.\/|\/)?)sidebar\.js/g, 'src="$1site-nav.js');
-  content = content.replace(/src="((?:\.\.\/|\/)?(?:site-nav|gallery-filter)\.js)(?:\?[^"]*)?"/g, 'src="$1?v=site-v7"');
+  content = content.replace(/src="((?:\.\.\/|\/)?(?:site-nav|gallery-filter)\.js)(?:\?[^"]*)?"/g, 'src="$1?v=site-v8"');
   return injectThemeBootstrap(content);
 }
 
