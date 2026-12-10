@@ -154,7 +154,7 @@ Always give a realistic date or time span. Customers have to be told the deliver
 Norwegian law decides how prices are shown, so set them up like this:
 
 - **Buyers in Norway** must see the full price. Set the NOK price at the level it will have with 25 % VAT included. Before AstroTaca is VAT-registered no VAT is charged; after registration the same price includes it, so it doesn't jump.
-- **Buyers abroad** pay a VAT-free export price, in EUR or GBP at the price without VAT. They pay import VAT and the carrier's fee on delivery, as the shop and terms already say.
+- **Buyers abroad** pay a VAT-free export price, in EUR or GBP at the price without VAT. They pay import VAT and the carrier's fee on delivery. The shop and terms don't mention this, like Deep Sky Dad's.
 - **Adaptive Pricing** (in Stripe's payment settings) converts one price into the buyer's currency. The NOK price is set with room for VAT, so converting it charges foreign buyers 25 % too much: turn Adaptive Pricing off, or give each price its own EUR and GBP amounts.
 - **Tax behaviour** (inclusive or exclusive) can't be changed once a price has it. NOK is inclusive; EUR and GBP are exclusive.
 - **VAT registration** is required once sales pass NOK 50,000 in any 12 months, and exports count.

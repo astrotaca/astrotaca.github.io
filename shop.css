@@ -1437,6 +1437,16 @@ html.cart-open body {
     font-size: 0.88rem;
 }
 
+/* Norwegian law: online sellers must show free return of old electronics clearly at purchase. */
+.cart-recycling {
+    margin: 0 0 1rem;
+    padding: 0.55rem 0.75rem;
+    border-left: 3px solid var(--accent-color);
+    border-radius: var(--border-radius);
+    color: var(--body-color);
+    font-size: 0.85rem;
+}
+
 .cart-checkout {
     width: 100%;
     min-height: 3rem;
