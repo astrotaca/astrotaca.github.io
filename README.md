@@ -145,7 +145,14 @@ The pages in `products/` use absolute paths (`/styles.css`, `/site-nav.js`) beca
 In Get availability updates the form comes straight after the heading on a phone, so the email field is on screen as soon as someone taps the button; on a computer it sits on the right. The measuring steps (`#fit`) are folded into "Will it fit? How to measure the dew shield" (a `<details>`), and the "Will it fit?" and "how to measure" links open it. The button and the form both say "Get availability updates", so the promise is the same everywhere.
 Edit the copy in `flatpanel.html` and its styles in `flatpanel.css`, then run the build to refresh the shared header and footer. Keep implementation details and private repository links out of published content.
 
-The flat panel page and the home page use design renders supplied by the owner: `images/flatpanel/panel-on-refractor-wide.jpg` (16:10, the flat panel page), `panel-on-refractor.jpg` and `panel-on-refractor-side.jpg` (4:3, home page, Motorized Flat Panels and shop). They are cropped around the panel from the original 1920 × 1080 renders. The panel remains in development and is not available to order.
+The flat panel page and the home page use design renders supplied by the owner (December 2026 set), in `images/flatpanel/`:
+
+- `panel-on-refractor-side.jpg` and `panel-on-refractor.jpg` (4:3): home page, Motorized Flat Panels and shop.
+- `panel-on-refractor-wide.jpg`, `panel-open.jpg`, `panel-light-on.jpg`, `panel-opening-limit.jpg` and `panel-ports.jpg` (16:10, 1500 × 938): the flat panel page gallery, with 320 × 200 copies in `thumbs/`. Keep every gallery render 16:10 so the main image doesn't change height when a thumbnail is clicked.
+- `measure-dew-shield.jpg` (1200 × 750): "How to measure the dew shield".
+- `flat-panel-og.jpg` (1200 × 630): the flat panel page's link preview image.
+
+Replace a render under the same file name so links to it keep working. Save renders without metadata. The panel remains in development and is not available to order.
 
 ## Support & Docs page
 

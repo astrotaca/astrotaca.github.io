@@ -23,19 +23,19 @@
     <meta property="og:description" content="The AstroTaca motorized flat panel lets NINA close the cover, turn on the light and take your flats. 12-bit brightness, a Windows app and a button on the panel. In development.">
     <meta property="og:url" content="https://astrotaca.com/flatpanel">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://astrotaca.com/brand/v1/open-graph-1200x630.png">
-    <meta property="og:image:alt" content="AstroTaca logo">
+    <meta property="og:image" content="https://astrotaca.com/images/flatpanel/flat-panel-og.jpg">
+    <meta property="og:image:alt" content="Design render of the AstroTaca motorized flat panel, cover closed, on a refractor.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AstroTaca Motorized Flat Panel | NINA &amp; ASCOM">
     <meta name="twitter:description" content="The AstroTaca motorized flat panel lets NINA close the cover, turn on the light and take your flats. 12-bit brightness, a Windows app and a button on the panel. In development.">
-    <meta name="twitter:image" content="https://astrotaca.com/brand/v1/open-graph-1200x630.png">
+    <meta name="twitter:image" content="https://astrotaca.com/images/flatpanel/flat-panel-og.jpg">
     <title>AstroTaca Motorized Flat Panel | NINA &amp; ASCOM</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700;900&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css?v=site-v8">
-    <link rel="stylesheet" href="flatpanel.css?v=panel-v7">
+    <link rel="stylesheet" href="flatpanel.css?v=panel-v8">
 </head>
 
 <body>
@@ -103,10 +103,17 @@
 
                 <div class="product-top">
                     <figure class="product-image">
-                        <a href="/images/flatpanel/panel-on-refractor-wide.jpg" target="_blank" rel="noopener" aria-label="Open the design render at full size in a new tab">
-                            <img src="/images/flatpanel/panel-on-refractor-wide.jpg" width="1500" height="938" fetchpriority="high" alt="AstroTaca motorized flat panel with its cover closed, clamped onto the dew shield of a white refractor with red tube rings and a guide scope.">
+                        <a id="panel-image-link" href="/images/flatpanel/panel-on-refractor-wide.jpg" target="_blank" rel="noopener" aria-label="Open the design render at full size in a new tab">
+                            <img id="panel-image" src="/images/flatpanel/panel-on-refractor-wide.jpg" width="1500" height="938" fetchpriority="high" alt="AstroTaca motorized flat panel with its cover closed, clamped onto the dew shield of a white refractor with red tube rings and a guide scope.">
                         </a>
-                        <figcaption>Design render. Final appearance may differ.</figcaption>
+                        <ul class="product-thumbs" aria-label="More design renders">
+                            <li><a href="/images/flatpanel/panel-on-refractor-wide.jpg" target="_blank" rel="noopener" aria-current="true" data-alt="AstroTaca motorized flat panel with its cover closed, clamped onto the dew shield of a white refractor with red tube rings and a guide scope."><img src="/images/flatpanel/thumbs/panel-on-refractor-wide.jpg" width="320" height="200" alt="Cover closed"></a></li>
+                            <li><a href="/images/flatpanel/panel-open.jpg" target="_blank" rel="noopener" data-alt="The flat panel with its cover fully open, leaving the dew shield clear."><img src="/images/flatpanel/thumbs/panel-open.jpg" width="320" height="200" alt="Cover open" loading="lazy"></a></li>
+                            <li><a href="/images/flatpanel/panel-light-on.jpg" target="_blank" rel="noopener" data-alt="The flat panel off the telescope with its flat-field light switched on."><img src="/images/flatpanel/thumbs/panel-light-on.jpg" width="320" height="200" alt="Light on" loading="lazy"></a></li>
+                            <li><a href="/images/flatpanel/panel-opening-limit.jpg" target="_blank" rel="noopener" data-alt="The cover stopped partway open by the opening limit, clear of the guide scope."><img src="/images/flatpanel/thumbs/panel-opening-limit.jpg" width="320" height="200" alt="Opening limit" loading="lazy"></a></li>
+                            <li><a href="/images/flatpanel/panel-ports.jpg" target="_blank" rel="noopener" data-alt="Close-up of the panel's control box with the power and USB ports."><img src="/images/flatpanel/thumbs/panel-ports.jpg" width="320" height="200" alt="Ports" loading="lazy"></a></li>
+                        </ul>
+                        <figcaption>Design renders. Final appearance may differ.</figcaption>
                     </figure>
 
                     <div class="product-summary">
@@ -176,6 +183,8 @@
                         <details class="fp-fit" id="fit">
                             <summary>Will it fit? How to measure the dew shield</summary>
                             <p>The panel clamps around the outside of the dew shield, so its outside diameter decides the fit, not the aperture. To measure it:</p>
+                            <img class="fp-fit-image" src="/images/flatpanel/measure-dew-shield.jpg" width="1200" height="750" loading="lazy" alt="Digital calipers measuring straight across the outside of a refractor's dew shield.">
+
                             <ol>
                                 <li>Measure near the front end, where the panel clamps on. If the dew shield has a lip there, measure both widths.</li>
                                 <li>Measure straight across the outside with calipers. Without calipers, wrap a strip of paper once around, mark where it overlaps and divide that length by 3.14. 330 mm around is about 105 mm across.</li>
@@ -231,6 +240,24 @@
                     link.addEventListener('click', function () { fit.open = true; });
                 });
                 if (window.location.hash === '#fit') fit.open = true;
+            }
+
+            // Thumbnails swap the main render. Without scripts they open the render in a new tab.
+            var mainImage = document.getElementById('panel-image');
+            var mainLink = document.getElementById('panel-image-link');
+            var thumbs = document.querySelectorAll('.product-thumbs a');
+            if (mainImage && mainLink) {
+                thumbs.forEach(function (thumb) {
+                    thumb.addEventListener('click', function (event) {
+                        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                        event.preventDefault();
+                        mainImage.src = thumb.href;
+                        mainImage.alt = thumb.getAttribute('data-alt') || '';
+                        mainLink.href = thumb.href;
+                        thumbs.forEach(function (other) { other.removeAttribute('aria-current'); });
+                        thumb.setAttribute('aria-current', 'true');
+                    });
+                });
             }
 
             var form = document.getElementById('flatpanel-fit');

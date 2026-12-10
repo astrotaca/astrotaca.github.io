@@ -35,6 +35,41 @@
     font-size: 0.85rem;
 }
 
+/* Thumbnails under the main render: each one shows its render in the big image. */
+.product-thumbs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.product-thumbs a {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    opacity: 0.65;
+    transition: opacity var(--transition-speed), border-color var(--transition-speed);
+}
+
+.product-thumbs a:hover,
+.product-thumbs a:focus-visible {
+    opacity: 1;
+}
+
+.product-thumbs a[aria-current="true"] {
+    opacity: 1;
+    border-color: var(--accent-color);
+}
+
+.product-thumbs img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
 .product-summary h1 {
     font-size: clamp(2rem, 3vw, 2.6rem);
     line-height: 1.15;
@@ -251,6 +286,16 @@
 
 .fp-fit li + li {
     margin-top: 0.4rem;
+}
+
+.fp-fit-image {
+    display: block;
+    width: calc(100% - 2.5rem);
+    max-width: 520px;
+    height: auto;
+    margin: 0 1.25rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
 }
 .fp-interest .contact-form {
     width: 100%;
